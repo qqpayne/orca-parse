@@ -4,10 +4,11 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from enum import StrEnum
+from typing import override
 
 from ...core.geometry import Geometry
 from ...core.source import Span
-from ...core.tree import Node
+from ...core.tree import Node, NodeDetails
 
 
 class NEBImageRole(StrEnum):
@@ -55,3 +56,12 @@ class NEB(Node):
     iterations: list[NEBIteration] = field(default_factory=list)
     profile: list[NEBImage] = field(default_factory=list)
     converged: bool | None = None
+
+    @override
+    def _tree_parameters(self) -> NodeDetails:
+        return {
+            "method": self.method,
+            "iterations": len(self.iterations),
+            "images": len(self.profile),
+            "converged": self.converged,
+        }

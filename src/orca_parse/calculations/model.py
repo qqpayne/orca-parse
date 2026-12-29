@@ -1,11 +1,10 @@
 """The observed tree and termination of an ORCA run."""
 
-from collections.abc import Iterator
 from dataclasses import dataclass, field
+from typing import override
 
 from ..core.source import Position, Span
-from ..core.tree import Node
-from .irc.model import IRCBranch
+from ..core.tree import Node, NodeDetails
 
 
 @dataclass(slots=True)
@@ -24,26 +23,9 @@ class Calculation(Node):
     version: str | None = None
     termination: Termination = field(default_factory=Termination)
 
-    def __str__(self) -> str:
-        """Render the calculation tree in output order."""
-
-        def lines(node: Node, indent: str) -> Iterator[str]:
-            label = type(node).__name__
-            number = getattr(node, "number", None)
-            if number is not None:
-                label += f" {number}"
-            detail = (
-                node.direction
-                if isinstance(node, IRCBranch)
-                else getattr(node, "role", None)
-            )
-            if detail is not None:
-                label += f" ({detail})"
-            yield indent + label
-            for child in node.children:
-                yield from lines(child, indent + "  ")
-
-        return "\n".join(lines(self, ""))
+    @override
+    def _tree_parameters(self) -> NodeDetails:
+        return {"version": self.version, "normal": self.termination.normal}
 
     def find_all[T: Node](self, cls: type[T]) -> list[T]:
         return [node for node in self.walk() if isinstance(node, cls)]

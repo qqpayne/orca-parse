@@ -3,10 +3,11 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from typing import override
 
 from ...core.geometry import Geometry, Vector
 from ...core.source import Span
-from ...core.tree import Node
+from ...core.tree import Node, NodeDetails
 
 
 @dataclass(slots=True, kw_only=True)
@@ -15,6 +16,12 @@ class SCF(Node):
     converged: bool | None = None
     reported_cycles: int | None = None
     energy: float | None = None
+
+    @override
+    def _tree_parameters(self) -> NodeDetails:
+        if self.converged is False:
+            return {"converged": False}
+        return {}
 
 
 @dataclass(frozen=True, slots=True)
@@ -42,6 +49,10 @@ class Evaluation(Node):
     dipole: Dipole | None = None
 
     energy_terms: list[EnergyTerm] = field(default_factory=list)
+
+    @override
+    def _tree_parameters(self) -> NodeDetails:
+        return {"method": self.method, "energy (Eh)": self.energy}
 
     @property
     def scfs(self) -> list[SCF]:

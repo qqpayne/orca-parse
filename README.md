@@ -33,43 +33,38 @@ To install from source, run `python -m pip install .` from the repository root.
 Replace `run.out` with the path to your ORCA output file.
 
 ```python
-from orca_parse import check, read
-
+from orca_parse import read
 calc = read("run.out")
 print(calc)
-print(check(calc).status)
-```
-
-Paths under `tests/fixtures/orca` refer to reference files in a source checkout. The next example reads a geometry optimization and checks it against the corresponding ORCA input.
-
-```python
-from pathlib import Path
-
-from orca_parse import check, parse_input, read
-from orca_parse.calculations.optimization.model import Optimization
-
-logs = Path("tests/fixtures/orca")
-calc = read(logs / "opt-converged.out")
-(opt,) = calc.children_of(Optimization)
-
-print(len(opt.cycles))              # 5
-print(opt.cycles[-1].energy)        # -74.965901186401
-print(opt.final_evaluation.energy)  # -74.965901192192
-
-plan = parse_input(logs / "opt-converged.inp")
-print(check(calc, plan).status)     # pass
 ```
 
 `read(source)` accepts a path, an open text file, or a sequence of lines. It is equivalent to `parse(lex(source))`. The parser treats a `str` as a path. If the output is already in memory, use `read(text.splitlines(keepends=True))`.
 
-The root `Calculation` node stores the ORCA version in `calc.version`, termination details in `calc.termination`, and the observed stages in `calc.children`.
+`print` displays a node and its descendants with key parameters. This NEB-TS example from [fixtures](tests/fixtures/orca/neb-ts.out) shows the path search followed by the transition-state optimization.
+
+
+```text
+Calculation [version=6.1.1, normal=True]
+  NEB [method=neb-ci, iterations=2, images=5, converged=True]
+  Optimization (transition_state) [converged=True]
+    Cycle 1 [energy (Eh)=-55.43766477403]
+      SCF
+    Cycle 2 [energy (Eh)=-55.437665215602]
+      SCF
+    FinalEvaluation [energy (Eh)=-55.437665287576]
+      SCF
+```
+
+The root `Calculation` node stores the ORCA version in `calc.version`, termination details in `calc.termination`, and the observed stages in `calc.children`. To access data stored in children node that is not displayed in `print` you must walk the tree to required node.
 
 | Task | Call |
 |---|---|
-| Display the tree in ORCA output order | `print(calc)` |
+| Display a node and its descendants with key parameters | `print(node)` |
+| Display a compact subtree | `print(node.format_tree(details=False))` |
+| Traverse a node and all its descendants | `node.walk()` |
 | Select top-level optimizations | `calc.children_of(Optimization)` |
 | Find all optimizations, including nested ones | `calc.find_all(Optimization)` |
-| Traverse a node and all its descendants | `node.walk()` |
+| Access geometry from second cycle of first optimization | `calc.children_of(Optimization)[0].cycles[1].geometry` |
 
 ### Tracing a result back to the log
 

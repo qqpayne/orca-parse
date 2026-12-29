@@ -3,10 +3,10 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Literal
+from typing import Literal, override
 
 from ...core.source import Span
-from ...core.tree import Node
+from ...core.tree import Node, NodeDetails
 from ..evaluation.model import Evaluation
 from ..optimization.model import Optimization
 
@@ -28,11 +28,30 @@ class RigidScanPoint(Evaluation):
     number: int
     coordinates: tuple[float | None, ...]
 
+    @override
+    def _tree_label(self) -> str:
+        return f"{super(RigidScanPoint, self)._tree_label()} {self.number}"
+
+    @override
+    def _tree_parameters(self) -> NodeDetails:
+        return {
+            **super(RigidScanPoint, self)._tree_parameters(),
+            "coordinates": str(self.coordinates),
+        }
+
 
 @dataclass(slots=True, kw_only=True)
 class ScanPoint(Node):
     number: int
     coordinates: tuple[float | None, ...]
+
+    @override
+    def _tree_label(self) -> str:
+        return f"{super(ScanPoint, self)._tree_label()} {self.number}"
+
+    @override
+    def _tree_parameters(self) -> NodeDetails:
+        return {"coordinates": str(self.coordinates), "energy (Eh)": self.energy}
 
     @property
     def optimization(self) -> Optimization | None:
@@ -60,6 +79,14 @@ class Scan(Node):
     expected_axes: int | None = None
     done: bool = False
     passed_maximum: bool = False
+
+    @override
+    def _tree_parameters(self) -> NodeDetails:
+        return {
+            "method": self.method,
+            "expected_points": self.expected_points,
+            "done": self.done,
+        }
 
     @property
     def stopped_early(self) -> bool:

@@ -3,10 +3,10 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Literal
+from typing import Literal, override
 
 from ...core.source import Span
-from ...core.tree import Node
+from ...core.tree import Node, NodeDetails
 
 
 @dataclass(slots=True)
@@ -25,6 +25,14 @@ class Vibrations(Node):
     expected_modes: int | None = None
     modes: list[Mode] = field(default_factory=list)
     table_ended: bool = False
+
+    @override
+    def _tree_parameters(self) -> NodeDetails:
+        return {
+            "method": self.method,
+            "modes": len(self.modes),
+            "imaginary_modes": len(self.imaginary_modes),
+        }
 
     def mode(self, number: int) -> Mode | None:
         if 0 <= number < len(self.modes) and self.modes[number].number == number:
@@ -71,6 +79,16 @@ class Thermochemistry(Node):
     enthalpy: float | None = None
     entropy_term: float | None = None
     gibbs_free_energy: float | None = None
+
+    @override
+    def _tree_parameters(self) -> NodeDetails:
+        return {
+            "temperature (K)": self.temperature,
+            "pressure (atm)": self.pressure,
+            "zpe (Eh)": self.zpe,
+            "enthalpy (Eh)": self.enthalpy,
+            "gibbs_free_energy (Eh)": self.gibbs_free_energy,
+        }
 
     @property
     def entropy(self) -> float | None:

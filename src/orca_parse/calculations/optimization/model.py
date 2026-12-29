@@ -4,9 +4,10 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from enum import StrEnum
+from typing import override
 
 from ...core.source import Span
-from ...core.tree import Node
+from ...core.tree import Node, NodeDetails
 from ..evaluation.model import Evaluation
 
 
@@ -14,6 +15,10 @@ from ..evaluation.model import Evaluation
 class Cycle(Evaluation):
     number: int
     criteria: dict[str, OptimizationCriterion] = field(default_factory=dict)
+
+    @override
+    def _tree_label(self) -> str:
+        return f"{super(Cycle, self)._tree_label()} {self.number}"
 
 
 @dataclass(slots=True, kw_only=True)
@@ -27,6 +32,20 @@ class Optimization(Node):
     selected_point_number: int | None = None
     selected_point_id: str | None = None
     converged: bool | None = None
+
+    @override
+    def _tree_label(self) -> str:
+        label = super(Optimization, self)._tree_label()
+        if self.role is not None:
+            label += f" ({self.role})"
+        return label
+
+    @override
+    def _tree_parameters(self) -> NodeDetails:
+        return {
+            "converged": self.converged,
+            "selected_point_number": self.selected_point_number,
+        }
 
     def criterion_series(self, name: str) -> tuple[OptimizationCriterion | None, ...]:
         """Return one entry per cycle, including gaps for unprinted criteria."""

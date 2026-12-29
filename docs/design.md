@@ -101,9 +101,9 @@ The first `Criterion` is mandatory. The parser ignores a new cycle header until 
 
 ## Calculation tree
 
-The `Calculation` root provides a common parent for the stages. Each node has an `id`, a `parent_id`, a start position (`start`), and an end position (`end`). For an open node, `end = None`.
+All calculation tree nodes extend `Node`, which holds their identity, source positions, and children and provides traversal and formatting. The `Calculation` root provides a common parent for the stages. For an open node, `end = None`.
 
-`print(calc)` displays an indented tree with cycle and point numbers, optimization roles, and IRC branch directions. Here is an abbreviated NEB-TS example.
+Subclasses can override `_tree_label()` to define the label shown in the tree and `_tree_parameters()` to supply the values displayed alongside it. `print(calc)` includes those parameters by default. Here is an abbreviated NEB-TS example using `print(calc.format_tree(details=False))`.
 
 ~~~text
 Calculation

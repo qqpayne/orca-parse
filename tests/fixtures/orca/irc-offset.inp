@@ -1,0 +1,18 @@
+! HF STO-3G TightSCF IRC
+%irc
+  Direction both
+  MaxIter 9
+  InitHess calc_anfreq
+  PrintLevel 1
+  Monitor_Internals
+    {B 0 1}
+    {A 1 0 2}
+  end
+end
+
+* xyz 0 1
+N   0.000000  0.000000  0.04
+H   1.005879  0.000000  0.0
+H  -0.502939  0.871117  0.0
+H  -0.502939 -0.871117  0.0
+*

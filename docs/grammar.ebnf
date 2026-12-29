@@ -1,0 +1,91 @@
+Calculation = [ "orca_version" ], { Stage } ;
+
+Termination =
+    "normal_termination" | "error_termination" | "module_error", { "module_error" },
+    [ "error_termination" ] ;
+
+Stage =
+    SinglePoint | EnergyGradient | BareEvaluation | Optimization | Frequencies |
+    RigidScan | RelaxedScan | NEB | IRC ;
+
+SinglePoint = "sp", Evaluation ;
+
+EnergyGradient = "engrad", Evaluation ;
+
+BareEvaluation = ( SCF, Energy | "final_energy" ), Properties ;
+
+Optimization = [ OptimizationHeader ], Cycle, { Cycle }, OptimizationResult ;
+
+Frequencies = Vibrations ;
+
+RigidScan =
+    "rigid", [ "axis_count" ], { "rigid_axis" }, [ "scan_size" ], RigidPoint,
+    { RigidPoint }, "scan_done" ;
+
+RelaxedScan =
+    "relaxed", { "relaxed_axis" }, [ "axis_count" ], [ "scan_size" ], RelaxedPoint,
+    { RelaxedPoint }, [ "scan_maximum" ], "scan_done" ;
+
+NEB =
+    { NEBGeometry }, "neb", [ "neb_method" ], [ "neb" ], NEBTable, { NEBTable },
+    ( "neb_converged" | "neb_limit" ), [ NEBProfile ], [ NEBGeometry ] ;
+
+IRC = [ "irc", [ Hessian ] ], IRCBranch, { IRCBranch }, [ "irc_summary" ] ;
+
+Evaluation = [ Geometry ], [ Energy ], Properties ;
+
+SCF = ( { SCFTable }, "scf_result", [ SCFEnergy ] | SCFEnergy ), "scf_end" ;
+
+Energy = { SCF }, { EnergyTerm }, "final_energy" ;
+
+Properties = [ Gradient ], [ Dipole ] ;
+
+OptimizationHeader =
+    ( ( "optimization" | "endpoint" | "refinement" | "ts_optimization" ),
+    [ "selected_point" ], [ "opt_settings" ] | "opt_settings" ), [ "ts_mode" ] ;
+
+Cycle = "cycle", Evaluation, [ Hessian ], [ "relaxation_step" ], Criteria ;
+
+OptimizationResult = "opt_converged", [ FinalEvaluation ] | "opt_limit" ;
+
+Vibrations = ( ( "freq" | "numfreq" ), [ Modes ] | Modes ), [ Spectrum ], { Thermochemistry } ;
+
+RigidPoint = "rigid_point", { "rigid_value" }, Evaluation ;
+
+RelaxedPoint = "relaxed_point", { "relaxed_value" }, Optimization ;
+
+NEBGeometry = "neb_geometry", { "atom" }, [ "blank" ] ;
+
+NEBTable = "neb_header", "neb_iteration", { "neb_iteration" } ;
+
+NEBProfile = "neb_profile", { "numbers" | "neb_highlight" }, [ "blank" ] ;
+
+Hessian = Vibrations ;
+
+IRCBranch =
+    "irc_branch", "irc_header", { "numbers" }, [ "blank" ], ( "irc_success" | "irc_limit" ) ;
+
+Geometry = "geometry", { "atom" }, [ "blank" ] ;
+
+SCFTable = "scf_header", { "numbers" }, [ "blank" ] ;
+
+SCFEnergy = "scf_total", "total_energy", { "solvent" } ;
+
+EnergyTerm = "mp2" | [ "dispersion_method", [ "bj_damping" ] ], "correction" ;
+
+Gradient =
+    [ "gradient_rms", "gradient_max" ], "gradient", { "gradient_row" }, "gradient_norm",
+    "gradient_rms", "gradient_max" ;
+
+Dipole = "dipole", [ "dipole_au" ], [ "dipole_debye" ] ;
+
+Criteria = "criteria", "criterion", { "criterion" } ;
+
+FinalEvaluation = "final_evaluation", Evaluation ;
+
+Modes = "modes", { "mode" }, [ "normal_modes" ] ;
+
+Spectrum = "ir", { "ir_row" } ;
+
+Thermochemistry =
+    "thermochemistry", "pressure", "zpe", "enthalpy", "entropy_term", "gibbs_free_energy" ;

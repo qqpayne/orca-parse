@@ -1,0 +1,1 @@
+"""Vibrations calculation slice."""

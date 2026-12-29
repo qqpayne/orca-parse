@@ -1,0 +1,11 @@
+! HF STO-3G TightSCF SOSCF Opt
+%geom
+  Scan B 0 1 = 0.97, 1.03, 2 end
+  Scan B 0 2 = 1.02, 0.98, 2 end
+end
+
+* xyz 0 1
+O  0.0000  0.0000  0.0000
+H  0.9500  0.0000  0.0000
+H -0.3000  1.0000  0.0000
+*

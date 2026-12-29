@@ -1,0 +1,13 @@
+! HF STO-3G TightSCF NEB-TS
+%neb
+  NEB_END_XYZFILE "product.xyz"
+  NImages 3
+  PreOpt_Ends true
+end
+
+* xyz 0 1
+N   0.000000  0.000000  0.38
+H   0.94      0.000000  0.0
+H  -0.47      0.814064  0.0
+H  -0.47     -0.814064  0.0
+*

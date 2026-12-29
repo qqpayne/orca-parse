@@ -1,0 +1,76 @@
+"""Production events can be consumed without building a calculation."""
+
+import pytest
+
+from orca_parse import lex
+from orca_parse.core.syntax import (
+    Cursor,
+    Enter,
+    Exit,
+    Grammar,
+    choice,
+    many,
+    optional,
+    rule,
+    seq,
+)
+from orca_parse.core.tokens import Blank, Numbers, Text
+
+
+def test_follow_includes_both_callers():
+    block = rule("Block", Text, Blank)
+    grammar = Grammar(rule("Root", block, Numbers, block, Text))
+    assert grammar.first(block) == {Text}
+    assert grammar.follow(block) == {Numbers, Text}
+    assert not grammar.nullable(block)
+
+
+def test_first_and_follow_propagate_through_nullable_suffix_and_loop():
+    item = rule("Item", Text)
+    items = many(item)
+    root = rule("Root", items, optional(Blank))
+    grammar = Grammar(root)
+    assert grammar.nullable(root)
+    assert grammar.first(root) == {Text, Blank}
+    assert grammar.follow(items) == {Blank, None}
+    assert grammar.follow(item) == {Text, Blank, None}
+    assert grammar.follow(Text) == grammar.follow(item)
+
+
+def test_matching_terminal_is_consumed_by_the_innermost_sequence():
+    inner = rule("Inner", Text, Blank, Numbers)
+    root = rule("Root", inner, Blank)
+    cursor = Cursor(Grammar(root))
+    header, blank, row = lex(["header", "", "1 2"])
+    cursor.advance(header)
+    assert cursor.advance(blank) == (blank,)
+    assert cursor.advance(row) == (row, Exit(inner))
+    assert cursor.advance(blank) == (blank, Exit(root))
+
+
+def test_cursors_progress_independently_with_one_grammar():
+    root = rule("Root", optional(Text, greedy=True), Text)
+    grammar = Grammar(root)
+    a, b = Cursor(grammar), Cursor(grammar)
+    first, second = lex(["one", "two"])
+    assert a.advance(first) == b.advance(first) == (Enter(root, first), first)
+    assert a.advance(second) == b.advance(second) == (second, Exit(root))
+
+
+@pytest.mark.parametrize(
+    "expr, message",
+    [
+        (choice(Blank, seq(optional(Text), Blank)), "FIRST/FIRST"),
+        (seq(Text, optional(Blank), Blank), "FIRST/FOLLOW"),
+        (
+            seq(rule("Inner", Text, many(Blank)), Blank),
+            "FIRST/FOLLOW",
+        ),
+        (seq(choice(Blank, seq()), Blank), "FIRST/FOLLOW"),
+        (choice(optional(Blank), optional(Text)), "empty alternative"),
+        (many(optional(Text)), "consume"),
+    ],
+)
+def test_conflicts_are_reported_when_compiling_the_root(expr, message):
+    with pytest.raises(ValueError, match=message):
+        Grammar(rule("Root", expr))

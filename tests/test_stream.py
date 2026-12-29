@@ -1,0 +1,68 @@
+from orca_parse import Parser, lex, parse
+from orca_parse.calculations.evaluation.model import Evaluation
+
+
+def test_lex_preserves_line_positions_without_reading_ahead():
+    def lines():
+        yield "prologue\r\n"
+        yield "FINAL SINGLE POINT ENERGY  -1.25\n"
+        raise AssertionError("Read past the requested line")
+
+    stream = lex(lines())
+    first = next(stream)
+    energy = next(stream)
+    assert first.text == "prologue"
+    assert first.start.line == 1
+    assert energy.energy == -1.25
+    assert energy.start.line == 2
+    assert energy.start.offset == len("prologue\r\n")
+    assert energy.end.offset == energy.start.offset + len(energy.text) + 1
+
+
+def test_incremental_evaluation_has_stable_identity_and_open_bounds(logs, feed_until):
+    lines = iter((logs / "sp.out").read_text().splitlines(keepends=True))
+    parser = Parser()
+    calc = feed_until(parser, lines, "Single Point Calculation")
+    assert calc is parser.calculation
+    (sp,) = calc.children
+    assert isinstance(sp, Evaluation)
+    assert sp.method == "sp"
+    assert sp.parent_id == calc.id
+    assert sp.energy is sp.end is None
+    assert calc.end is None
+
+    feed_until(parser, lines, "FINAL SINGLE POINT ENERGY")
+    assert calc.children[0] is sp
+    assert sp.energy == -74.958498349527
+    assert calc.termination.normal is None
+
+    parser.extend(lines)
+    assert parser.finish() is calc
+    assert calc.termination.normal is True
+    assert sp.end is not None and calc.end is not None
+
+
+def test_token_stream_preserves_original_file_offsets(logs, tmp_path):
+    text = (logs / "sp.out").read_text().replace("\n", "\r\n")
+    path = tmp_path / "sp.out"
+    path.write_bytes(text.encode("utf-8"))
+    calc = parse(lex(path))
+    (sp,) = calc.children
+    source = sp.sources["energy"]
+    assert calc.end.offset == len(text)
+    assert source.start.line == text.count("\n", 0, source.start.offset) + 1
+    assert text[source.start.offset : source.end.offset].split() == [
+        "FINAL", "SINGLE", "POINT", "ENERGY", "-74.958498349527"
+    ]
+
+
+def test_scf_error_closes_the_active_optimization(logs, feed_until):
+    parser = Parser()
+    lines = iter((logs / "opt-scf-maxiter.out").read_text().splitlines(keepends=True))
+    calc = feed_until(parser, lines, "Error (ORCA_LEANSCF)")
+    (opt,) = calc.children
+    (cycle,) = opt.cycles
+    assert calc.termination.normal is False
+    assert all(node.end is not None for node in (opt, cycle, cycle.scf))
+    parser.extend(lines)
+    assert parser.finish().termination.error_module == "LEANSCF"

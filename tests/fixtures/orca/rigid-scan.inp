@@ -1,0 +1,15 @@
+! HF STO-3G
+%coords
+  CTyp internal
+  Charge 0
+  Mult 1
+  Units Angs
+  pardef
+    ROH = 0.95, 1.05, 3;
+  end
+  coords
+    O 0 0 0 0.0 0.0 0.0
+    H 1 0 0 {ROH} 0.0 0.0
+    H 1 2 0 0.96 104.5 0.0
+  end
+end

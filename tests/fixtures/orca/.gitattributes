@@ -1,0 +1,2 @@
+*.out -text whitespace=-blank-at-eol,-blank-at-eof
+*.stderr -text whitespace=-blank-at-eol,-blank-at-eof

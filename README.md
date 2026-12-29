@@ -57,14 +57,16 @@ Calculation [version=6.1.1, normal=True]
 
 The root `Calculation` node stores the ORCA version in `calc.version`, termination details in `calc.termination`, and the observed stages in `calc.children`. To access data stored in children node that is not displayed in `print` you must walk the tree to required node.
 
+Use `from orca_parse import nodes` to access the node types in the examples below.
+
 | Task | Call |
 |---|---|
 | Display a node and its descendants with key parameters | `print(node)` |
 | Display a compact subtree | `print(node.format_tree(details=False))` |
 | Traverse a node and all its descendants | `node.walk()` |
-| Select top-level optimizations | `calc.children_of(Optimization)` |
-| Find all optimizations, including nested ones | `calc.find_all(Optimization)` |
-| Access geometry from second cycle of first optimization | `calc.children_of(Optimization)[0].cycles[1].geometry` |
+| Select top-level optimizations | `calc.children_of(nodes.Optimization)` |
+| Find all optimizations, including nested ones | `calc.find_all(nodes.Optimization)` |
+| Access geometry from second cycle of first optimization | `calc.children_of(nodes.Optimization)[0].cycles[1].geometry` |
 
 ### Tracing a result back to the log
 
@@ -76,7 +78,7 @@ Line numbers (`line`) start at 1. The `offset` counts characters from the start 
 from pathlib import Path
 
 from orca_parse import read
-from orca_parse.calculations.evaluation.model import Evaluation
+from orca_parse.nodes import Evaluation
 
 path = Path("tests/fixtures/orca/sp.out")
 (sp,) = read(path).children_of(Evaluation)
@@ -93,7 +95,7 @@ Each `Parser` instance reads a single ORCA run. This example pauses as soon as t
 from pathlib import Path
 
 from orca_parse import Parser, check
-from orca_parse.calculations.evaluation.model import Evaluation
+from orca_parse.nodes import Evaluation
 
 parser = Parser()
 with Path("tests/fixtures/orca/sp.out").open(encoding="utf-8", newline="") as stream:
@@ -237,7 +239,7 @@ Coordinates in `evaluation.geometry.coordinates` are in Å. Gradient vectors in 
 
 ```python
 from orca_parse import read
-from orca_parse.calculations.vibrations.model import Frequencies
+from orca_parse.nodes import Frequencies
 
 (freq,) = read("tests/fixtures/orca/freq.out").children_of(Frequencies)
 print([m.frequency for m in freq.imaginary_modes])  # [-1117.83]
@@ -255,10 +257,8 @@ Each `Thermochemistry` section contains results for a specific temperature (K) a
 from pathlib import Path
 
 from orca_parse import read
-from orca_parse.calculations.irc.model import IRC
 from orca_parse.calculations.irc.trajectory import attach_irc_trajectory
-from orca_parse.calculations.neb.model import NEB
-from orca_parse.calculations.scan.model import Scan
+from orca_parse.nodes import IRC, NEB, Scan
 
 logs = Path("tests/fixtures/orca")
 (scan,) = read(logs / "relaxed-scan.out").children_of(Scan)
@@ -290,7 +290,7 @@ To add a new module, follow these steps.
 
 1. Prepare new ORCA calculation fixtures.
 2. Create a directory for the module under `calculations`.
-3. Define the result format in `model.py`.
+3. Define the result format in `model.py`. Re-export any new `Node` subclasses in public API [`orca_parse.nodes`](src/orca_parse/nodes.py) for convenience.
 4. Define token types in `tokens.py` and their regular expressions in `lexicon.py`. Add the module's rules to the shared lexicon.
 5. Define nesting and order in `grammar.py`. For a top-level module, add its rule to `Stage`. If a conflict arises, first check the rule boundaries and look for a common prefix among the alternatives.
 6. Regenerate the EBNF with `python scripts/generate_grammar.py > docs/grammar.ebnf`.

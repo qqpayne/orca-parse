@@ -4,10 +4,9 @@ from pathlib import Path
 
 import pytest
 
-from orca_parse import check, parse_input, read
-from orca_parse.calculations.evaluation.model import SCF, Evaluation
-from orca_parse.calculations.vibrations.model import Thermochemistry
+from orca_parse import check, nodes, parse_input, read
 from orca_parse.core.report import Status
+from orca_parse.nodes import SCF, Evaluation
 
 OUTPUTS = sorted((Path(__file__).parent / "fixtures" / "orca").glob("*.out"))
 ERRORS = {
@@ -84,7 +83,7 @@ def test_thermochemistry_conditions_match_the_log(run):
         for line in path.read_text().splitlines()
         if line.strip().startswith("THERMOCHEMISTRY AT")
     ]
-    sections = calc.find_all(Thermochemistry)
+    sections = calc.find_all(nodes.Thermochemistry)
     assert [section.temperature for section in sections] == temperatures
     for section in sections:
         assert section.pressure is not None and section.zpe is not None

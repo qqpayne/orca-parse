@@ -11,16 +11,13 @@ cycle = rule(
     T.Cycle,
     evaluation,
     optional(hessian),
-    optional(T.RelaxationStep),
+    T.RelaxationStep,
     criteria,
 )
 final = rule("FinalEvaluation", T.FinalEvaluation, evaluation)
 opt_result = rule(
     "OptimizationResult",
-    choice(
-        seq(T.OptConverged, optional(final)),
-        T.OptLimit,
-    ),
+    choice(seq(T.OptConverged, final), T.OptLimit),
 )
 opt_body = rule("OptimizationBody", one_or_more(cycle), opt_result)
 opt = seq(T.Optimization, T.OptSettings, opt_body)

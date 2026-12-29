@@ -17,7 +17,6 @@ class Expr:
     op: Operator
     parts: tuple[Part, ...]
     name: str = ""
-    greedy: bool = False
 
 
 def rule(name: str, *parts: Part) -> Expr:
@@ -38,7 +37,7 @@ def _key(part: Part) -> object:
     # Only anonymous expressions are interchangeable. Named rules emit events
     # and can have different hooks even when their token patterns coincide.
     if isinstance(part, Expr) and not part.name:
-        return part.op, part.greedy, tuple(map(_key, part.parts))
+        return part.op, tuple(map(_key, part.parts))
     return part
 
 
@@ -74,16 +73,16 @@ def choice(*parts: Part) -> Expr:
     return Expr("choice", tuple(branches))
 
 
-def optional(part: Part, *, greedy: bool = False) -> Expr:
-    return Expr("optional", (part,), greedy=greedy)
+def optional(part: Part) -> Expr:
+    return Expr("optional", (part,))
 
 
-def many(part: Part, *, greedy: bool = False) -> Expr:
-    return Expr("many", (part,), greedy=greedy)
+def many(part: Part) -> Expr:
+    return Expr("many", (part,))
 
 
-def one_or_more(part: Part, *, greedy: bool = False) -> Expr:
-    return seq(part, many(part, greedy=greedy))
+def one_or_more(part: Part) -> Expr:
+    return seq(part, many(part))
 
 
 @dataclass(frozen=True, slots=True)
@@ -179,7 +178,7 @@ class Grammar:
 
     def _propagate(self, expr: Expr) -> None:
         follow = self._follow[expr].copy()
-        if self.nullable(expr) and expr.op != "seq" and not expr.greedy:
+        if self.nullable(expr) and expr.op != "seq":
             overlap = self.first(expr).intersection(follow)
             if overlap:
                 names = ", ".join(sorted(kind.__name__ for kind in overlap))

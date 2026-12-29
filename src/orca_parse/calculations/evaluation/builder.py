@@ -109,13 +109,9 @@ class _Correction:
                 )
 
 
-def _stage(scope: Scope, first: Token) -> TokenConsumer:
-    evaluation = scope.open(Evaluation, first)
-    if isinstance(first, T.SP):
-        evaluation.method = "sp"
-    elif isinstance(first, T.Engrad):
-        evaluation.method = "engrad"
-    return partial(_consume, evaluation)
+def _stage(scope: Scope, first: Token) -> None:
+    method = "sp" if isinstance(first, T.SP) else "engrad"
+    scope.open(Evaluation, first, method=method)
 
 
 def _evaluation(scope: Scope, first: Token) -> TokenConsumer:
@@ -156,7 +152,6 @@ def _consume(evaluation: Evaluation, token: Token) -> None:
 ENTER_HOOKS: dict[Expr, EnterHook] = {
     grammar.single: _stage,
     grammar.engrad: _stage,
-    grammar.bare: _stage,
     grammar.evaluation: _evaluation,
     grammar.geometry: _geometry,
     grammar.scf: _scf,

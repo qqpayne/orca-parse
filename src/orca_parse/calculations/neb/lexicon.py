@@ -15,7 +15,8 @@ RULES = (
         T.NEBGeometry,
         r"(?P<label>REACTANT|PRODUCT|SADDLE POINT|HIGHEST ENERGY IMAGE) \(ANGSTROEM\)",
     ),
-    Rule(T.NEB, r"NEB (?:settings|OPTIMIZATION)"),
+    Rule(T.NEBSettings, r"NEB settings"),
+    Rule(T.NEBOptimization, r"NEB OPTIMIZATION"),
     Rule(T.NEBMethod, r"Method type\s+\.{4}\s+(?P<method>regular|climbing image)"),
     Rule(T.NEBHeader, r"Optim\.\s+Iteration\s+(?P<role>HEI|CI)\s+E\(.*"),
     Rule(

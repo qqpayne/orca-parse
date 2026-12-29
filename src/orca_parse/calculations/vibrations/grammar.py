@@ -1,6 +1,6 @@
 """Vibrations productions."""
 
-from ...core.syntax import choice, many, optional, rule, seq
+from ...core.syntax import choice, one_or_more, optional, rule, seq
 from . import tokens as T
 
 thermo = rule(
@@ -12,13 +12,13 @@ thermo = rule(
     T.EntropyTerm,
     T.GibbsFreeEnergy,
 )
-modes = rule("Modes", T.Modes, many(T.Mode), optional(T.NormalModes))
-spectrum = rule("Spectrum", T.IR, many(T.IRRow))
+modes = rule("Modes", T.Modes, one_or_more(T.Mode), T.NormalModes)
+spectrum = rule("Spectrum", T.IR, one_or_more(T.IRRow))
 vibrations = rule(
     "Vibrations",
-    choice(seq(choice(T.Freq, T.Numfreq), optional(modes, greedy=True)), modes),
-    optional(spectrum),
-    many(thermo),
+    choice(T.Freq, T.Numfreq),
+    optional(seq(modes, spectrum)),
+    one_or_more(thermo),
 )
 frequencies = rule("Frequencies", vibrations)
 hessian = rule("Hessian", vibrations)

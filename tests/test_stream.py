@@ -33,6 +33,20 @@ def test_specialization_only_accepts_the_same_or_a_more_specific_type():
     assert type(ts) is TSOptimization
 
 
+@pytest.mark.parametrize(
+    "line",
+    [
+        "FINAL SINGLE POINT ENERGY  -1.25",
+        "VIBRATIONAL FREQUENCIES",
+        "*** FORWARD IRC ***",
+        "NEB settings",
+        "NEB OPTIMIZATION",
+    ],
+)
+def test_inner_markers_cannot_start_a_stage(line):
+    assert not Parser().feed(line).children
+
+
 def test_lex_preserves_line_positions_without_reading_ahead():
     def lines():
         yield "prologue\r\n"

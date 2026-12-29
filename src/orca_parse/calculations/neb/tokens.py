@@ -16,7 +16,12 @@ class NEBGeometry(Token):
 
 
 @dataclass(frozen=True, slots=True)
-class NEB(Token):
+class NEBSettings(Token):
+    pass
+
+
+@dataclass(frozen=True, slots=True)
+class NEBOptimization(Token):
     pass
 
 

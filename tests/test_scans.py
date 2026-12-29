@@ -65,36 +65,6 @@ def test_relaxed_axes_and_observed_coordinates(logs, name, kinds, expected):
         assert point.energy == point.final_evaluation.energy
         assert point.energy is not None
 
-
-def test_point_is_live_before_settings_and_keeps_axis_order_across_resume():
-    parser = Parser()
-    calc = parser.extend(
-        [
-            "*** Relaxed Surface Scan ***",
-            "Bond (1, 0): range=0.97..1.03 steps=2",
-            "Bond (2, 0): range=1.02..0.98 steps=2",
-            "*** RELAXED SURFACE SCAN STEP 1 ***",
-        ]
-    )
-    (scan,) = calc.children
-    (point,) = scan.points
-    assert isinstance(point, RelaxedScanPoint)
-    assert point.start.line == 4 and point.values == (None, None)
-    parser.feed("*** Bond (2, 0): 1.02 ***")
-    assert point.coordinates == (None, 1.02)
-    assert point.values[1].source.start.line == 5
-    assert point.energy is None and not point.cycles
-
-    resumed = Parser.restore(parser.checkpoint())
-    resumed.feed("*** Bond (1, 0): 0.97 ***")
-    resumed.feed("Geometry optimization settings:")
-    resumed.feed("*** GEOMETRY OPTIMIZATION CYCLE 1 ***")
-    (continued,) = resumed.calculation.find_all(RelaxedScanPoint)
-    assert continued.coordinates == (0.97, 1.02)
-    assert [v.source.start.line for v in continued.values] == [6, 5]
-    assert continued.cycles[0].parent_id == continued.id
-
-
 def test_failed_scan_does_not_fabricate_a_point_energy(logs):
     calc = read(logs / "relaxed-scan-maxiter.out")
     (scan,) = calc.children
@@ -103,25 +73,6 @@ def test_failed_scan_does_not_fabricate_a_point_energy(logs):
     assert scan.profile().energies == (None,)
     assert scan.points[0].converged is False
     assert calc.termination.error_module == "PROPERTIES"
-
-
-def test_rigid_point_keeps_only_declared_parameters_and_their_sources():
-    calc = read(
-        [
-            "*** Parameter Scan Calculation ***",
-            "ROH: range=0.95..1.05 steps=2",
-            "AHOH: range=100..110 steps=2",
-            "TRAJECTORY STEP 1",
-            "Time: 0.2",
-            "AHOH: 100",
-        ]
-    )
-    (point,) = calc.find_all(RigidScanPoint)
-    (angle,) = point.parameters
-    assert angle.coordinate == Parameter("AHOH") and angle.source.start.line == 6
-    assert point.values == (None, angle)
-    assert point.coordinates == (None, 100)
-
 
 @pytest.mark.parametrize(
     "name, axes, last_energy",

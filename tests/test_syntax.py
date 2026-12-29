@@ -49,10 +49,10 @@ def test_matching_terminal_is_consumed_by_the_innermost_sequence():
 
 
 def test_cursors_progress_independently_with_one_grammar():
-    root = rule("Root", optional(Text, greedy=True), Text)
+    root = rule("Root", optional(Text), Blank)
     grammar = Grammar(root)
     a, b = Cursor(grammar), Cursor(grammar)
-    first, second = lex(["one", "two"])
+    first, second = lex(["one", ""])
     assert a.advance(first) == b.advance(first) == (Enter(root, first), first)
     assert a.advance(second) == b.advance(second) == (second, Exit(root))
 

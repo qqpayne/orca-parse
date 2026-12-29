@@ -1,6 +1,6 @@
 """Scan productions."""
 
-from ...core.syntax import choice, many, one_or_more, optional, rule, seq
+from ...core.syntax import choice, one_or_more, optional, rule, seq
 from ..evaluation.grammar import evaluation
 from ..optimization.grammar import opt_body, ts_body
 from ..optimization.tokens import OptSettings, TSOptimization
@@ -9,31 +9,31 @@ from . import tokens as T
 rigid_point = rule(
     "RigidPoint",
     T.RigidPoint,
-    many(T.RigidValue),
+    one_or_more(T.RigidValue),
     evaluation,
 )
 rigid = rule(
     "RigidScan",
     T.Rigid,
-    optional(T.AxisCount),
-    many(T.RigidAxis),
-    optional(T.ScanSize),
+    T.AxisCount,
+    one_or_more(T.RigidAxis),
+    T.ScanSize,
     one_or_more(rigid_point),
     T.ScanDone,
 )
 relaxed_point = rule(
     "RelaxedPoint",
     T.RelaxedPoint,
-    many(T.RelaxedValue),
+    one_or_more(T.RelaxedValue),
     OptSettings,
     opt_body,
 )
 relaxed = rule(
     "RelaxedScan",
     T.Relaxed,
-    many(T.RelaxedAxis),
-    optional(T.AxisCount),
-    optional(T.ScanSize),
+    one_or_more(T.RelaxedAxis),
+    T.AxisCount,
+    T.ScanSize,
     one_or_more(relaxed_point),
     optional(T.ScanMaximum),
     T.ScanDone,
@@ -41,7 +41,7 @@ relaxed = rule(
 refinement = rule(
     "Refinement",
     T.Refinement,
-    many(T.RefinementCoordinate),
+    one_or_more(T.RefinementCoordinate),
     OptSettings,
     opt_body,
 )

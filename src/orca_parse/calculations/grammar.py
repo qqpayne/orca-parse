@@ -14,7 +14,6 @@ _stage = rule(
     choice(
         evaluation.single,
         evaluation.engrad,
-        evaluation.bare,
         optimization.optimization,
         vibrations.frequencies,
         scan.scan,

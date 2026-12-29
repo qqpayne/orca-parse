@@ -1,6 +1,6 @@
 """IRC productions."""
 
-from ...core.syntax import choice, many, one_or_more, optional, rule, seq
+from ...core.syntax import choice, one_or_more, optional, rule
 from ...core.tokens import Blank, Numbers
 from ..vibrations.grammar import hessian
 from . import tokens as T
@@ -9,13 +9,8 @@ branch = rule(
     "IRCBranch",
     T.IRCBranch,
     T.IRCHeader,
-    many(Numbers),
-    optional(Blank),
+    one_or_more(Numbers),
+    Blank,
     choice(T.IRCSuccess, T.IRCLimit),
 )
-irc = rule(
-    "IRC",
-    optional(seq(T.IRC, optional(hessian))),
-    one_or_more(branch, greedy=True),
-    optional(T.IRCSummary),
-)
+irc = rule("IRC", T.IRC, optional(hessian), one_or_more(branch), T.IRCSummary)

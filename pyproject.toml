@@ -20,6 +20,9 @@ classifiers = [
     "Operating System :: OS Independent",
 ]
 
+[project.urls]
+Repository = "https://github.com/qqpayne/orca-parse"
+
 [tool.setuptools.packages.find]
 where = ["src"]
 

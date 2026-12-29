@@ -9,7 +9,7 @@ from .calculations.irc import input as irc
 from .calculations.irc.model import IRCDirection
 from .calculations.neb import input as neb
 from .calculations.optimization import input as optimization
-from .calculations.optimization.model import OptimizationRole
+from .calculations.optimization.model import TSOptimization
 from .calculations.scan import input as scan
 from .calculations.vibrations import input as vibrations
 from .core.plan import CalculationPlan, PlannedStage
@@ -54,9 +54,7 @@ def parse_input(source: Source) -> CalculationPlan:
     if not stages:
         stages = optimization.stages(keywords) or evaluation.stages(keywords)
 
-    is_ts = "optts" in keywords or any(
-        stage.role == OptimizationRole.TRANSITION_STATE for stage in stages
-    )
+    is_ts = any(stage.node_type is TSOptimization for stage in stages)
     frequencies, temperatures = vibrations.stages(keywords, blocks.get("freq", ""))
     stages += frequencies
     if keywords and not stages:

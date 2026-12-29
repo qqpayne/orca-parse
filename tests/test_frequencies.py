@@ -54,7 +54,7 @@ def test_initial_hessian_does_not_fulfil_final_frequency_stage(logs):
 
     success = read(logs / "optts-freq.out")
     opt, final = success.children
-    assert opt.converged and opt.role == "transition_state"
+    assert opt.converged
     assert len(opt.cycles) == 3
     (initial,) = opt.cycles[0].children_of(Hessian)
     assert initial.imaginary_modes[0].frequency == -1000.28

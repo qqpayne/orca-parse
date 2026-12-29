@@ -22,6 +22,12 @@ The input file describes what the user asked ORCA to do. The output shows which 
 
 **Geometry** — The atoms in the system and their Cartesian coordinates in the order ORCA printed them.
 
+**Internal coordinate** — A bond length, angle, or dihedral identified by its kind and ordered atom indices.
+
+**Geometry parameter** — A named variable in the geometry definition. A rigid scan varies one or more such parameters.
+
+**Coordinate value** — A value assigned to an internal coordinate or a geometry parameter. During a constrained optimization, a fixed coordinate retains its assigned value while other coordinates relax.
+
 **Evaluation** — A single computation of the energy and other properties at a given geometry. An evaluation can be a stage in its own right or part of a more complex calculation, such as an optimization cycle.
 
 **Single point (SP)** — A request to compute the energy at a fixed geometry.
@@ -72,13 +78,15 @@ The input file describes what the user asked ORCA to do. The output shows which 
 
 **Scan axis** — A coordinate that varies over a specified range with a given number of values. A relaxed scan identifies the axis by the internal coordinate type and atom indices. A rigid scan uses a parameter name.
 
-**Scan point** — One combination of coordinate values. In a relaxed scan, ORCA optimizes the free coordinates. In a rigid scan, it evaluates properties at the specified geometry.
+**Scan point** — A calculation at one combination of coordinate values. A relaxed scan point is a geometry optimization with the scanned coordinates held fixed. A rigid scan point is an evaluation at the specified geometry.
 
 **Scan profile** — A snapshot of the point numbers, coordinates, and energies observed so far. For a relaxed scan, the profile uses the energy from the final evaluation at each point.
 
-**ScanTS** — A transition state search following a relaxed scan. ORCA may stop the scan after passing a maximum, refine the selected point, and begin the TS search.
+**ScanTS** — A transition state search that starts with a relaxed scan. ORCA can stop the scan once it passes a maximum and use a structure near that maximum to start the search.
 
-**Selected ScanTS point** — The scan point whose number ORCA reports when it switches to the TS search. This message links the search to its starting point even if the scan stops early.
+**Selected ScanTS point** — The point on the scan grid that ORCA selects as the basis for the initial TS geometry. ORCA reports its number when it starts the TS optimization.
+
+**TS guess refinement** — A constrained geometry optimization near the scan maximum. ORCA fixes the scanned coordinate at an updated value and relaxes the free coordinates to prepare the initial TS geometry.
 
 **NEB (nudged elastic band)** — Optimization of a reaction path represented by a series of geometries called images.
 

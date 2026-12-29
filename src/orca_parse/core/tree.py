@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Iterator
 from dataclasses import dataclass, field
 from textwrap import indent
+from typing import ClassVar
 
 from .source import Position, Span
 
@@ -19,6 +20,7 @@ class Node:
     Override `_tree_label()` to define a label and `_tree_parameters()` to add details.
     """
 
+    _id_kind: ClassVar[str | None] = None
     id: str
     parent_id: str | None
     start: Position

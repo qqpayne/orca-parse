@@ -73,3 +73,20 @@ class RelaxedValue(Token):
 @dataclass(frozen=True, slots=True)
 class ScanDone(Token):
     pass
+
+
+@dataclass(frozen=True, slots=True)
+class Refinement(Token):
+    pass
+
+
+@dataclass(frozen=True, slots=True)
+class RefinementCoordinate(Token):
+    coordinate: str
+    atoms: tuple[int, ...]
+    value: float
+
+
+@dataclass(frozen=True, slots=True)
+class SelectedPoint(Token):
+    number: int

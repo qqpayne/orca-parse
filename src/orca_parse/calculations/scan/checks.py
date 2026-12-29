@@ -2,9 +2,7 @@
 
 from ...core.plan import CalculationPlan
 from ...core.report import CheckResult, Evidence
-from ..model import Calculation
-from ..optimization.model import Optimization, OptimizationRole
-from .model import Scan
+from .model import Scan, ScanTS
 
 
 def scan_completeness(
@@ -38,31 +36,28 @@ def scan_completeness(
         verdict,
         f"Observed {actual} of {target} scan points",
         scan.id,
-        tuple(Evidence(key, source) for key, source in scan.sources.items()),
-    )
-
-
-def scan_selection(calc: Calculation, ended: bool) -> CheckResult:
-    ts = next(
-        (
-            n
-            for n in calc.children
-            if isinstance(n, Optimization)
-            and n.role == OptimizationRole.TRANSITION_STATE
+        tuple(
+            Evidence(key, source)
+            for key, source in scan.sources.items()
+            if key != "selected_point_number"
         ),
-        None,
     )
-    if ts is None or ts.selected_point_number is None:
+
+
+def scan_selection(scan: ScanTS | None, ended: bool) -> CheckResult:
+    ts = scan.ts_optimization if scan else None
+    if scan is None or scan.selected_point_number is None or ts is None:
         return CheckResult(
             "scants.selection",
             False if ended else None,
             "No ScanTS point selection observed",
             ts.id if ts else None,
         )
+    source = scan.sources.get("selected_point_number")
     return CheckResult(
         "scants.selection",
-        ts.selected_point_id is not None,
-        f"ScanTS selected point {ts.selected_point_number}",
+        scan.selected_point is not None,
+        f"ScanTS selected point {scan.selected_point_number}",
         ts.id,
-        (Evidence(ts.selected_point_number, ts.sources.get("selected_point")),),
+        (Evidence(scan.selected_point_number, source),),
     )

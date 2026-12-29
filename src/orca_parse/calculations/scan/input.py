@@ -5,8 +5,8 @@ from math import prod
 
 from ...core.plan import PlannedStage
 from ...core.source import NUMBER
-from ..optimization.model import Optimization, OptimizationRole
-from .model import Scan
+from ..optimization.model import TSOptimization
+from .model import RelaxedScan, RigidScan, TSRefinement
 
 
 def _scan_size(block: str) -> int | None:
@@ -25,12 +25,12 @@ def stages(
 ) -> tuple[tuple[PlannedStage, ...], int | None]:
     if "scants" in keywords:
         return (
-            PlannedStage(Scan, "relaxed"),
-            PlannedStage(Optimization, role=OptimizationRole.REFINEMENT),
-            PlannedStage(Optimization, role=OptimizationRole.TRANSITION_STATE),
+            PlannedStage(RelaxedScan),
+            PlannedStage(TSRefinement),
+            PlannedStage(TSOptimization),
         ), _scan_size(geom)
     if re.search(r"\bscan\b", geom):
-        return (PlannedStage(Scan, "relaxed"),), _scan_size(geom)
+        return (PlannedStage(RelaxedScan),), _scan_size(geom)
     if "pardef" in coords and (points := _scan_size(coords)) is not None:
-        return (PlannedStage(Scan, "rigid"),), points
+        return (PlannedStage(RigidScan),), points
     return (), None

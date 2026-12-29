@@ -28,8 +28,50 @@ def seq(*parts: Part) -> Expr:
     return Expr("seq", parts)
 
 
+def _path(part: Part) -> tuple[Part, ...]:
+    if isinstance(part, Expr) and part.op == "seq" and not part.name:
+        return tuple(item for child in part.parts for item in _path(child))
+    return (part,)
+
+
+def _key(part: Part) -> object:
+    # Only anonymous expressions are interchangeable. Named rules emit events
+    # and can have different hooks even when their token patterns coincide.
+    if isinstance(part, Expr) and not part.name:
+        return part.op, part.greedy, tuple(map(_key, part.parts))
+    return part
+
+
+def _factor(paths: list[tuple[Part, ...]]) -> Expr:
+    length = 0
+    for column in zip(*paths):
+        if len(set(map(_key, column))) != 1:
+            break
+        length += 1
+
+    tails = [seq(*path[length:]) for path in paths]
+    if sum(not tail.parts for tail in tails) == 1:
+        rest = optional(choice(*(tail for tail in tails if tail.parts)))
+    else:
+        # Duplicate paths leave multiple empty branches. Grammar rejects them.
+        rest = choice(*tails)
+    return seq(*paths[0][:length], rest)
+
+
 def choice(*parts: Part) -> Expr:
-    return Expr("choice", parts)
+    """Factor shared prefixes before building the prediction tables."""
+    groups: dict[object, list[Part]] = {}
+    for part in parts:
+        path = _path(part)
+        groups.setdefault(_key(path[0]) if path else None, []).append(part)
+
+    branches: list[Part] = []
+    for head, group in groups.items():
+        if head is None or len(group) == 1:
+            branches.extend(group)
+        else:
+            branches.append(_factor([_path(part) for part in group]))
+    return Expr("choice", tuple(branches))
 
 
 def optional(part: Part, *, greedy: bool = False) -> Expr:

@@ -61,4 +61,16 @@ RULES = (
         value=number,
     ),
     Rule(T.ScanDone, r"\*+\s*(?:RELAXED SURFACE SCAN|TRAJECTORY) DONE\s*\*+"),
+    Rule(T.Refinement, r"\*+\s*REFINING TS GUESS STRUCTURE\s*\*+"),
+    Rule(
+        T.RefinementCoordinate,
+        rf"\*+\s*Using\s+{_COORDINATE}\s*:\s*(?P<value>{NUMBER})\s*\*+",
+        atoms=_indices,
+        value=number,
+    ),
+    Rule(
+        T.SelectedPoint,
+        r"Choosing refined structure of point\s+(?P<number>\d+)\s+as initial guess for the TS optimization",
+        number=int,
+    ),
 )

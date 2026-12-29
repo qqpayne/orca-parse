@@ -10,15 +10,9 @@ def _yes(verdict: str) -> bool:
 
 
 RULES = (
-    Rule(T.OptSettings, r"Geometry optimization settings:"),
+    Rule(T.OptSettings, r"(?:\(Almloef\)\s+)?Geometry optimization settings:"),
     Rule(T.Endpoint, r"(?P<role>REACTANT|PRODUCT) OPTIMIZATION", role=str.lower),
     Rule(T.TSOptimization, r"\*+\s*TS OPTIMIZATION\s*\*+"),
-    Rule(T.Refinement, r"\*+\s*REFINING TS GUESS STRUCTURE\s*\*+"),
-    Rule(
-        T.SelectedPoint,
-        r"Choosing refined structure of point\s+(?P<number>\d+)\s+as initial guess for the TS optimization",
-        number=int,
-    ),
     Rule(T.Optimization, r"\*+\s*Geometry Optimization Run\s*\*+"),
     Rule(
         T.Cycle,

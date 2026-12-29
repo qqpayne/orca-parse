@@ -3,9 +3,9 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from enum import StrEnum
 from typing import override
 
+from ...core.geometry import CoordinateValue
 from ...core.source import Span
 from ...core.tree import Node, NodeDetails
 from ..evaluation.model import Evaluation
@@ -28,23 +28,14 @@ class FinalEvaluation(Evaluation):
 
 @dataclass(slots=True, kw_only=True)
 class Optimization(Node):
-    role: OptimizationRole | None = None
-    selected_point_number: int | None = None
-    selected_point_id: str | None = None
     converged: bool | None = None
-
-    @override
-    def _tree_label(self) -> str:
-        label = super(Optimization, self)._tree_label()
-        if self.role is not None:
-            label += f" ({self.role})"
-        return label
+    fixed_coordinates: list[CoordinateValue] = field(default_factory=list)
 
     @override
     def _tree_parameters(self) -> NodeDetails:
         return {
             "converged": self.converged,
-            "selected_point_number": self.selected_point_number,
+            "fixed_coordinates": ", ".join(map(str, self.fixed_coordinates)) or None,
         }
 
     def criterion_series(self, name: str) -> tuple[OptimizationCriterion | None, ...]:
@@ -60,12 +51,19 @@ class Optimization(Node):
         return next((n for n in self.children if isinstance(n, FinalEvaluation)), None)
 
 
-class OptimizationRole(StrEnum):
-    TRANSITION_STATE = "transition_state"
-    REACTANT = "reactant"
-    PRODUCT = "product"
-    SCAN_POINT = "scan_point"
-    REFINEMENT = "refinement"
+@dataclass(slots=True, kw_only=True)
+class TSOptimization(Optimization):
+    _id_kind = Optimization.__name__
+
+
+@dataclass(slots=True, kw_only=True)
+class ReactantOptimization(Optimization):
+    _id_kind = Optimization.__name__
+
+
+@dataclass(slots=True, kw_only=True)
+class ProductOptimization(Optimization):
+    _id_kind = Optimization.__name__
 
 
 @dataclass(frozen=True, slots=True)

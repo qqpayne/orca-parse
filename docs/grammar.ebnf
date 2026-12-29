@@ -41,7 +41,7 @@ Energy = { SCF }, { EnergyTerm }, "final_energy" ;
 Properties = [ Gradient ], [ Dipole ] ;
 
 OptimizationHeader =
-    ( ( "optimization" | "endpoint" | "refinement" | "ts_optimization" ),
+    ( ( "optimization" | "endpoint" | RefinementHeader | "ts_optimization" ),
     [ "selected_point" ], [ "opt_settings" ] | "opt_settings" ), [ "ts_mode" ] ;
 
 Cycle = "cycle", Evaluation, [ Hessian ], [ "relaxation_step" ], Criteria ;
@@ -78,6 +78,8 @@ Gradient =
     "gradient_rms", "gradient_max" ;
 
 Dipole = "dipole", [ "dipole_au" ], [ "dipole_debye" ] ;
+
+RefinementHeader = "refinement", { "refinement_coordinate" } ;
 
 Criteria = "criteria", "criterion", { "criterion" } ;
 

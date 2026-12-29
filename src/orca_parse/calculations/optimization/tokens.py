@@ -21,16 +21,6 @@ class TSOptimization(Token):
 
 
 @dataclass(frozen=True, slots=True)
-class Refinement(Token):
-    pass
-
-
-@dataclass(frozen=True, slots=True)
-class SelectedPoint(Token):
-    number: int
-
-
-@dataclass(frozen=True, slots=True)
 class Optimization(Token):
     pass
 

@@ -46,7 +46,7 @@ print(calc)
 ```text
 Calculation [version=6.1.1, normal=True]
   NEB [method=neb-ci, iterations=2, images=5, converged=True]
-  Optimization (transition_state) [converged=True]
+  TSOptimization [converged=True]
     Cycle 1 [energy (Eh)=-55.43766477403]
       SCF
     Cycle 2 [energy (Eh)=-55.437665215602]
@@ -112,7 +112,8 @@ calc = parser.finish()
 print(check(calc).status)  # pass
 ```
 
-- `feed()` accepts one line or token. `extend()` accepts a batch of lines or tokens. Both return the same `parser.calculation` object. References to previously discovered nodes remain valid.
+- `feed()` accepts one line or token. `extend()` accepts a batch of lines or tokens. Both return the same `parser.calculation` object. 
+- An `Optimization` can become a `TSOptimization` and a `RelaxedScan` can become a `ScanTS` as ORCA reports more information. References and node IDs stay valid.
 - For open nodes, `end` is `None`. If the file is still growing, buffer any incomplete trailing line until the next read.
 - Call `finish()` when the stream ends. It closes all remaining nodes even if the log ends abruptly. Subsequent calls to `feed()` raise `ValueError`.
 - When feeding tokens, supply them in source order and use a single source.
@@ -258,13 +259,24 @@ from pathlib import Path
 
 from orca_parse import read
 from orca_parse.calculations.irc.trajectory import attach_irc_trajectory
-from orca_parse.nodes import IRC, NEB, Scan
+from orca_parse.nodes import IRC, NEB, Scan, ScanTS
 
 logs = Path("tests/fixtures/orca")
 (scan,) = read(logs / "relaxed-scan.out").children_of(Scan)
 profile = scan.profile()
 print(profile.coordinates)  # ((0.95,), (1.0,), (1.05,))
 print(profile.energies[1])  # -74.965774051713
+
+point = scan.points[1]
+(target,) = point.fixed_coordinates
+print(target.coordinate)  # bond(1, 0)
+print(target.value, target.coordinate.unit)  # 1.0 angstrom
+print(len(point.cycles))  # 3
+
+(scan,) = read(logs / "scants.out").children_of(ScanTS)
+print(scan.selected_point.number)  # 3
+print(scan.selected_point.coordinates)  # (-180.0,)
+print(scan.refinement.fixed_coordinates[0].value)  # -179.9999
 
 (neb,) = read(logs / "neb-ci.out").children_of(NEB)
 print(neb.iterations[-1].barrier)  # 0.016527
@@ -275,8 +287,11 @@ attach_irc_trajectory(forward, logs / "irc-forward_IRC_F_trj.xyz")
 print(forward.steps[0].geometry.symbols)  # ('N', 'H', 'H', 'H')
 ```
 
-- `scan.profile()` returns a snapshot of the point numbers, coordinates, and energies observed so far. In a relaxed scan, the point energy comes from the final evaluation of the nested optimization (`point.optimization`). Until that value is available, `point.energy` is `None`. In a rigid scan, the point itself is an evaluation.
-- In ScanTS, look for optimizations with the roles `refinement` and `transition_state` after the scan. On the latter, `selected_point_id` links the TS search to the selected point.
+- Each `axis.coordinate` is an `InternalCoordinate` (kind and atom indices) or a named `Parameter`. In axis order, `point.values` holds each printed `CoordinateValue` with its source span and `point.coordinates` gives the numbers alone. Both use `None` for missing values.
+- A `RelaxedScanPoint` is an `Optimization`. Its `fixed_coordinates` hold the constraints in print order. Its energy comes from `point.final_evaluation` and stays `None` until that energy is available. A `RigidScanPoint` is an `Evaluation` with named `parameters`.
+- `scan.profile()` returns a snapshot of the point numbers, coordinates, and energies observed so far.
+- For ScanTS, `scan.refinement` and `scan.ts_optimization` link to subsequent stages in the calculation tree. Each stays `None` until ORCA reports the corresponding stage and its connection to the scan.
+- `scan.passed_maximum` records the maximum message even if the scan reached the last planned point. `scan.selected_point_number` preserves the number ORCA printed. `scan.selected_point` is the matching point or `None` if the selection or point is missing.
 - In `neb.iterations`, barriers are in Eh and path lengths in bohr. In `neb.profile`, distances are in Å and relative energies in kcal/mol.
 - Each IRC branch has its own steps and convergence status. Geometries load only on request for the selected branch. After verifying that the frames match the steps, `attach_irc_trajectory` adds the geometries and stores the XYZ energy in `step.xyz_energy`. The value in `step.energy` still comes from the log.
 

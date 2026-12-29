@@ -2,11 +2,9 @@
 
 from functools import partial
 
-from ...core.builder import EnterHook, Scope, TokenConsumer
+from ...core.builder import EnterHook, Scope, TokenConsumer, specialize
 from ...core.syntax import Expr
 from ...core.tokens import Token
-from ...core.tree import Node
-from ..scan.model import Scan, ScanPoint
 from . import grammar
 from . import tokens as T
 from .model import (
@@ -14,42 +12,32 @@ from .model import (
     FinalEvaluation,
     Optimization,
     OptimizationCriterion,
-    OptimizationRole,
+    ProductOptimization,
+    ReactantOptimization,
+    TSOptimization,
 )
 
 
-def _optimization(scope: Scope, first: Token) -> TokenConsumer:
-    parent = scope.node
-    opt = scope.open(Optimization, first)
-    if isinstance(parent, ScanPoint):
-        opt.role = OptimizationRole.SCAN_POINT
-    return partial(_consume, opt, parent)
+def _optimization(scope: Scope, first: Token) -> None:
+    if isinstance(first, T.TSOptimization):
+        scope.open(TSOptimization, first)
+    elif isinstance(first, T.Endpoint):
+        cls = ReactantOptimization if first.role == "reactant" else ProductOptimization
+        scope.open(cls, first)
+    else:
+        scope.open(Optimization, first)
 
 
-def _consume(opt: Optimization, parent: Node, token: Token) -> None:
-    match token:
-        case T.Endpoint():
-            opt.role = OptimizationRole(token.role)
-        case T.Refinement():
-            opt.role = OptimizationRole.REFINEMENT
-        case T.TSOptimization():
-            opt.role = OptimizationRole.TRANSITION_STATE
-        case T.SelectedPoint() if opt.role == OptimizationRole.TRANSITION_STATE:
-            opt.selected_point_number = token.number
-            opt.sources["selected_point"] = token.span
-            scan = next(
-                (n for n in reversed(parent.children) if isinstance(n, Scan)), None
-            )
-            if scan:
-                opt.selected_point_id = next(
-                    (p.id for p in scan.points if p.number == token.number), None
-                )
-        case T.OptConverged() | T.OptLimit():
-            opt.converged = isinstance(token, T.OptConverged)
-            opt.sources["converged"] = token.span
-        case T.TSMode():
-            opt.role = OptimizationRole.TRANSITION_STATE
-            opt.sources["role"] = token.span
+def _ts_mode(scope: Scope, first: Token) -> None:
+    opt = specialize(scope.node, TSOptimization)
+    opt.sources["ts_mode"] = first.span
+
+
+def _result(scope: Scope, first: Token) -> None:
+    opt = scope.node
+    assert isinstance(opt, Optimization)
+    opt.converged = isinstance(first, T.OptConverged)
+    opt.sources["converged"] = first.span
 
 
 def _cycle(scope: Scope, first: Token) -> TokenConsumer:
@@ -72,6 +60,8 @@ def _final(scope: Scope, first: Token) -> None:
 
 ENTER_HOOKS: dict[Expr, EnterHook] = {
     grammar.optimization: _optimization,
+    grammar.ts_mode: _ts_mode,
+    grammar.opt_result: _result,
     grammar.cycle: _cycle,
     grammar.final: _final,
 }

@@ -1,10 +1,10 @@
-from orca_parse import read
-from orca_parse.calculations.optimization.model import Optimization
+from orca_parse import Parser, read
+from orca_parse.nodes import Optimization, TSOptimization
 
 
 def test_converged_optimization_keeps_final_evaluation_separate(logs):
     (opt,) = read(logs / "opt-converged.out").children
-    assert isinstance(opt, Optimization)
+    assert type(opt) is Optimization
     assert opt.converged
     assert [cycle.number for cycle in opt.cycles] == [1, 2, 3, 4, 5]
     assert [len(cycle.scf.iterations) for cycle in opt.cycles] == [10, 9, 9, 5, 3]
@@ -53,9 +53,22 @@ def test_geometry_convergence_criteria_follow_the_printed_table(logs):
     }
 
 
+def test_optts_identifies_the_open_optimization_in_place(logs, feed_until):
+    parser = Parser()
+    lines = iter((logs / "optts-freq.out").read_text().splitlines(keepends=True))
+    calc = feed_until(parser, lines, "Geometry Optimization Run")
+    (opt,) = calc.children
+    assert type(opt) is Optimization
+    feed_until(parser, lines, "Following TS mode number")
+    assert isinstance(opt, TSOptimization) and calc.children[0] is opt
+    assert opt.sources["ts_mode"].start.line > opt.start.line
+    assert not opt.cycles
+    parser.extend(lines)
+    assert parser.finish().children[0] is opt and opt.converged
+
+
 def test_criteria_keep_signed_values_and_printed_verdict_even_on_ts_success(logs):
     opt = read(logs / "optts-freq.out").children[0]
-    assert opt.role == "transition_state"
     assert opt.converged
     assert len(opt.cycles[0].criteria) == 4
     assert len(opt.cycles[-1].criteria) == 5

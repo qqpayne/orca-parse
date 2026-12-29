@@ -33,6 +33,9 @@ def _convergence(node: SCF | Optimization | NEB | IRCBranch) -> CheckResult:
     if isinstance(node, IRCBranch):
         kind = "irc"
         label = f"IRC {node.direction}"
+    elif isinstance(node, Optimization):
+        kind = "optimization"
+        label = "Optimization"
     else:
         label = type(node).__name__
         kind = label.lower()

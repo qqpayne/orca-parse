@@ -24,7 +24,14 @@ def test_frequency_stage_is_pending_until_optts_hits_the_limit(logs, feed_until)
     assert not report.by_code("frequencies.imaginary")
 
 
-def test_neb_ts_plan_identifies_each_optimization_by_role(logs):
+def test_plain_and_ts_optimizations_are_distinct_planned_stages(logs):
+    for name, request in [("opt-converged", "! OptTS"), ("optts-freq", "! Opt")]:
+        report = check(read(logs / f"{name}.out"), parse_input(request))
+        (stage,) = report.by_code("stage.present")
+        assert stage.passed is False
+
+
+def test_neb_ts_plan_identifies_each_optimization_by_type(logs):
     plan = parse_input(logs / "neb-ts-preopt.inp")
     calc = read(logs / "neb-ts-preopt.out")
     report = check(calc, plan)

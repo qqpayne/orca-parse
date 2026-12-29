@@ -1,5 +1,36 @@
+import pytest
+
 from orca_parse import Parser, lex, parse
 from orca_parse.calculations.evaluation.model import Evaluation
+from orca_parse.core.builder import specialize
+from orca_parse.nodes import Optimization, RelaxedScan, ScanTS, TSOptimization
+
+
+@pytest.mark.parametrize(
+    "header, base, subtype",
+    [
+        ("*** Geometry Optimization Run ***", Optimization, TSOptimization),
+        ("*** Relaxed Surface Scan ***", RelaxedScan, ScanTS),
+    ],
+)
+def test_specialization_preserves_references_and_ids(header, base, subtype):
+    calc = Parser().feed(header)
+    (node,) = calc.children
+    original_id = node.id
+    assert type(node) is base
+    assert specialize(node, subtype) is node
+    assert node.id == original_id and isinstance(node, base)
+    assert calc.find_all(subtype)[0] is node
+
+
+def test_specialization_only_accepts_the_same_or_a_more_specific_type():
+    (ts,) = Parser().feed("*** TS OPTIMIZATION ***").children
+    assert isinstance(ts, TSOptimization)
+    assert specialize(ts, TSOptimization) is ts
+    for invalid in (Optimization, ScanTS):
+        with pytest.raises(TypeError, match="Cannot specialize"):
+            specialize(ts, invalid)
+    assert type(ts) is TSOptimization
 
 
 def test_lex_preserves_line_positions_without_reading_ahead():

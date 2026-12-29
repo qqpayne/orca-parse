@@ -4,8 +4,23 @@ from .calculations.evaluation.model import SCF, Evaluation
 from .calculations.irc.model import IRC, IRCBranch
 from .calculations.model import Calculation
 from .calculations.neb.model import NEB
-from .calculations.optimization.model import Cycle, FinalEvaluation, Optimization
-from .calculations.scan.model import RigidScanPoint, Scan, ScanPoint
+from .calculations.optimization.model import (
+    Cycle,
+    FinalEvaluation,
+    Optimization,
+    ProductOptimization,
+    ReactantOptimization,
+    TSOptimization,
+)
+from .calculations.scan.model import (
+    RelaxedScan,
+    RelaxedScanPoint,
+    RigidScan,
+    RigidScanPoint,
+    Scan,
+    ScanTS,
+    TSRefinement,
+)
 from .calculations.vibrations.model import (
     Frequencies,
     Hessian,
@@ -26,10 +41,17 @@ __all__ = [
     "NEB",
     "Node",
     "Optimization",
+    "ProductOptimization",
+    "ReactantOptimization",
+    "RelaxedScan",
+    "RelaxedScanPoint",
+    "RigidScan",
     "RigidScanPoint",
     "SCF",
     "Scan",
-    "ScanPoint",
+    "ScanTS",
     "Thermochemistry",
+    "TSOptimization",
+    "TSRefinement",
     "Vibrations",
 ]

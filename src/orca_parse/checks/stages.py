@@ -7,9 +7,9 @@ from ..calculations.evaluation.model import Evaluation
 from ..calculations.irc.checks import irc_directions
 from ..calculations.irc.model import IRC
 from ..calculations.model import Calculation
-from ..calculations.optimization.model import Optimization, OptimizationRole
+from ..calculations.optimization.model import Optimization, TSOptimization
 from ..calculations.scan.checks import scan_completeness, scan_selection
-from ..calculations.scan.model import Scan
+from ..calculations.scan.model import Scan, ScanTS, TSRefinement
 from ..calculations.vibrations.checks import frequency_results
 from ..calculations.vibrations.model import Frequencies
 from ..core.plan import CalculationPlan, PlannedStage
@@ -19,11 +19,12 @@ from ..core.tree import Node
 
 
 def _matches(node: Node, stage: PlannedStage) -> bool:
-    if not isinstance(node, stage.node_type):
-        return False
-    if stage.method and getattr(node, "method", None) != stage.method:
-        return False
-    return getattr(node, "role", None) == stage.role
+    # A planned Opt requires an ordinary optimization. ScanTS is a relaxed scan.
+    if isinstance(node, Optimization):
+        return type(node) is stage.node_type
+    return isinstance(node, stage.node_type) and (
+        stage.method is None or getattr(node, "method", None) == stage.method
+    )
 
 
 def expected(
@@ -31,7 +32,7 @@ def expected(
 ) -> Iterator[CheckResult]:
     observed: list[int] = []
     for stage in plan.stages:
-        label = stage.role or stage.method or stage.kind
+        label = stage.method or stage.kind
         for i, node in enumerate(calc.children):
             if i not in observed and _matches(node, stage):
                 observed.append(i)
@@ -70,27 +71,24 @@ def observed(
     calc: Calculation, plan: CalculationPlan | None, ended: bool
 ) -> Iterator[CheckResult]:
     previous: Node | None = None
+    selection_expected = plan is not None and any(
+        stage.node_type is TSRefinement for stage in plan.stages
+    )
     for node in calc.children:
         if isinstance(node, Evaluation):
             yield from evaluation_results(node, ended)
         elif isinstance(node, Frequencies):
             expected = plan.imaginary_modes if plan else None
-            if (
-                plan is None
-                and isinstance(previous, Optimization)
-                and previous.role == OptimizationRole.TRANSITION_STATE
-            ):
+            if plan is None and isinstance(previous, TSOptimization):
                 expected = 1
             yield from frequency_results(node, ended, expected)
         elif isinstance(node, Scan):
             yield scan_completeness(node, plan, ended)
+            if isinstance(node, ScanTS):
+                yield scan_selection(node, ended)
+                selection_expected = False
         elif isinstance(node, IRC) and plan and plan.directions:
             yield irc_directions(node, plan, ended)
         previous = node
-    if (
-        plan and any(s.role == OptimizationRole.REFINEMENT for s in plan.stages)
-    ) or any(
-        opt.role == OptimizationRole.REFINEMENT
-        for opt in calc.children_of(Optimization)
-    ):
-        yield scan_selection(calc, ended)
+    if selection_expected:
+        yield scan_selection(None, ended)

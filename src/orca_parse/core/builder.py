@@ -3,7 +3,7 @@
 from collections import Counter
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
-from typing import Any
+from typing import Any, cast
 
 from .source import Position
 from .syntax import Enter, Event, Exit, Expr
@@ -17,6 +17,18 @@ type TokenConsumer = Callable[[Token], None]
 type EnterHook = Callable[[Scope, Token], TokenConsumer | None]
 
 
+def specialize[N: Node](node: Node, cls: type[N]) -> N:
+    """Narrow a live node in place. The subclass must have a compatible layout.
+
+    This skips __init__. New fields need class defaults or explicit initialization.
+    """
+    if type(node) is not cls:
+        if not issubclass(cls, type(node)):
+            raise TypeError(f"Cannot specialize {type(node).__name__} to {cls.__name__}")
+        node.__class__ = cls
+    return cast(N, node)
+
+
 @dataclass(slots=True)
 class Scope:
     """One bound production. A transparent rule shares its parent's node."""
@@ -27,7 +39,7 @@ class Scope:
 
     def open[N: Node](self, cls: type[N], token: Token, **fields: Any) -> N:
         parent = self.node
-        name = cls.__name__
+        name = cls._id_kind or cls.__name__
         self._counts[name] += 1
         child = cls(
             id=f"{parent.id}/{name}:{self._counts[name]}",

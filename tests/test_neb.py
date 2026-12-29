@@ -2,6 +2,7 @@ import pytest
 
 from orca_parse import read
 from orca_parse.calculations.neb.model import NEB
+from orca_parse.nodes import ProductOptimization, ReactantOptimization, TSOptimization
 
 
 def test_climbing_image_transition_and_path_profile_have_distinct_units(logs):
@@ -71,11 +72,13 @@ def test_neb_ts_order_and_following_ts_summary_do_not_overwrite_path(
 ):
     calc = read(logs / f"{name}.out")
     *ends, neb, ts = calc.children
-    assert [o.role for o in ends] == (["reactant", "product"] if preopt else [])
+    assert list(map(type, ends)) == (
+        [ReactantOptimization, ProductOptimization] if preopt else []
+    )
     assert all(o.converged and len(o.cycles) == 4 and o.final_evaluation for o in ends)
     assert neb.converged and len(neb.iterations) == iterations
     assert len(neb.profile) == 5
     assert neb.profile[-1].distance == (0.781 if preopt else 0.712)
-    assert ts.role == "transition_state"
+    assert isinstance(ts, TSOptimization)
     assert ts.converged and len(ts.cycles) == 2
     assert ts.final_evaluation.scf.converged

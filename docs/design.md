@@ -74,7 +74,7 @@ The module compiles the grammar at import time to simplify rule processing and c
 
 For each expression `x`, the compiler computes the token classes that can start a sequence derived from `x` (FIRST) and those that can immediately follow `x` across all places where it occurs (FOLLOW).
 
-Compilation fails if two alternatives can start with the same token class (a FIRST/FIRST conflict). A FIRST/FOLLOW conflict arises when the same token could either continue the current expression or start the next one. For example, in `seq(optional(A), A)`, the first `A` could match either position.
+`choice` factors common prefixes of anonymous sequences before compilation. Named rules in a prefix must be the same expression object so their entry and exit events stay unambiguous. If alternatives still share a first token class, compilation fails with a FIRST/FIRST conflict. A FIRST/FOLLOW conflict arises when the same token could either continue the current expression or start the next one. For example, in `seq(optional(A), A)`, the first `A` could match either position.
 
 ### Cursor
 
@@ -107,7 +107,7 @@ Subclasses can override `_tree_label()` to define the label shown in the tree an
 
 ~~~text
 Calculation
-  Optimization (reactant)
+  ReactantOptimization
     Cycle 1
       SCF
     ...
@@ -115,14 +115,14 @@ Calculation
       SCF
     FinalEvaluation
       SCF
-  Optimization (product)
+  ProductOptimization
     ...
   NEB
-  Optimization (transition_state)
+  TSOptimization
     ...
 ~~~
 
-A node's identifier combines its parent's path, its class name, and its index among siblings with the same class name. For example, `Calculation:1/Optimization:1/Cycle:1/SCF:1` identifies the first SCF node in the first cycle of the first optimization.
+A node's identifier combines its parent's path, its kind and its index among siblings of that kind. Scan variants share the `Scan` counter. Top-level optimizations share the `Optimization` counter.
 
 ### Building the tree
 
@@ -133,3 +133,18 @@ The [`Builder`](../src/orca_parse/core/builder.py) constructs the tree from even
 1. On `Enter` for an expression in `ENTER_HOOKS`, the builder creates a `Scope` that inherits the current node and handler. The hook can open a child node with `scope.open`. If the hook returns a new `TokenConsumer`, it becomes the handler for this scope. If it returns `None`, the scope keeps the inherited handler.
 2. On `Token`, the builder calls `consume` on the current `Scope`.
 3. On the matching `Exit`, the builder pops the scope and restores the previous handler. If the scope opened a node, the builder records its end position. If the scope shared its parent's node, that node stays open.
+
+### Node specialization
+
+During streaming, an ORCA header may identify only the general kind of calculation. The builder creates a node of that type immediately and specializes it in place when a later line identifies a subtype. This can happen while the node is open or after its section has closed. Two examples from real ORCA 6.1.1 is included in table for reference.
+
+| Initial type | Specialized type | Evidence in the output |
+|---|---|---|
+| `Optimization` | `TSOptimization` | `Following TS mode number` in the optimization settings |
+| `RelaxedScan` | `ScanTS` | The scan reports that it has passed the maximum, or the subsequent `REFINING TS GUESS STRUCTURE` stage begins |
+
+Specialization preserves the node object, its ID, collected data, and its descendants' paths. Code that saved a reference to the node sees the new type after the parser reads the relevant line. For example, the same node then matches both `isinstance(node, TSOptimization)` and `isinstance(node, Optimization)`.
+
+The builder's `specialize(node, cls)` helper accepts the node's current class or a subclass with a compatible instance layout. It changes the class without running `__init__`, so any new fields need class defaults or explicit initialization.
+
+Note that specialization can happen only from base class to it's derived classes.

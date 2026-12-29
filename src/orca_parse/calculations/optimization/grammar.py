@@ -15,23 +15,6 @@ cycle = rule(
     criteria,
 )
 final = rule("FinalEvaluation", T.FinalEvaluation, evaluation)
-opt_header = rule(
-    "OptimizationHeader",
-    choice(
-        seq(
-            choice(
-                T.Optimization,
-                T.Endpoint,
-                T.Refinement,
-                T.TSOptimization,
-            ),
-            optional(T.SelectedPoint),
-            optional(T.OptSettings),
-        ),
-        T.OptSettings,
-    ),
-    optional(T.TSMode),
-)
 opt_result = rule(
     "OptimizationResult",
     choice(
@@ -39,9 +22,14 @@ opt_result = rule(
         T.OptLimit,
     ),
 )
-optimization = rule(
-    "Optimization",
-    optional(opt_header),
-    one_or_more(cycle),
-    opt_result,
-)
+opt_body = rule("OptimizationBody", one_or_more(cycle), opt_result)
+opt = seq(T.Optimization, T.OptSettings, opt_body)
+neb_preopt = seq(T.Endpoint, T.OptSettings, opt_body)
+
+ts_mode = rule("TSMode", T.TSMode)
+ts_body = seq(T.OptSettings, ts_mode, opt_body)
+# OptTS does not produce explicit TS OPTIMIZATION header for some reason and is separated from Announced TS (ScanTS / NEB-TS)
+optts = seq(T.Optimization, ts_body)
+announced_ts = seq(T.TSOptimization, ts_body)
+
+optimization = rule("Optimization", choice(opt, optts, announced_ts, neb_preopt))

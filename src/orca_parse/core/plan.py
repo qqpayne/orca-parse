@@ -9,7 +9,6 @@ from .tree import Node
 class PlannedStage:
     node_type: type[Node]
     method: str | None = None
-    role: str | None = None
 
     @property
     def kind(self) -> str:

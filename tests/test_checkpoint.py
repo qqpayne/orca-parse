@@ -38,3 +38,13 @@ def test_checkpoint_can_be_used_twice_without_sharing_progress(logs, feed_until)
         assert parser.calculation.termination.normal is None
         parser.extend(remaining)
         assert parser.finish().termination.normal is True
+
+
+def test_checkpoint_remembers_startup_banner():
+    parser = Parser()
+    banner = "* O   R   C   A *\n"
+    parser.feed(banner)
+    resumed = Parser.restore(parser.checkpoint())
+
+    with pytest.raises(ValueError, match=r"Multiple ORCA runs \(banner on line 2\)"):
+        resumed.feed(banner)

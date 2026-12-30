@@ -40,6 +40,8 @@ print(calc)
 
 `read(source)` accepts a path, an open text file, or a sequence of lines. It is equivalent to `parse(lex(source))`. The parser treats a `str` as a path. If the output is already in memory, use `read(text.splitlines(keepends=True))`.
 
+Read each ORCA run separately. If `read()` detects the start of a second run in the same log, it raises `ValueError` with the line number of that run's startup banner.
+
 `print` displays a node and its descendants with key parameters. This NEB-TS example from [fixtures](tests/fixtures/orca/neb-ts.out) shows the path search followed by the transition-state optimization.
 
 

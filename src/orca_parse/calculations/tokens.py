@@ -1,8 +1,13 @@
-"""Markers for the ORCA version and run termination."""
+"""Markers for the start, version and termination of an ORCA run."""
 
 from dataclasses import dataclass
 
 from ..core.tokens import Token
+
+
+@dataclass(frozen=True, slots=True)
+class OrcaBanner(Token):
+    pass
 
 
 @dataclass(frozen=True, slots=True)

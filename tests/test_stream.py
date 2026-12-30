@@ -1,6 +1,6 @@
 import pytest
 
-from orca_parse import Parser, lex, parse
+from orca_parse import Parser, lex, parse, read
 from orca_parse.calculations.evaluation.model import Evaluation
 from orca_parse.core.builder import specialize
 from orca_parse.nodes import Optimization, RelaxedScan, ScanTS, TSOptimization
@@ -99,6 +99,30 @@ def test_token_stream_preserves_original_file_offsets(logs, tmp_path):
     assert text[source.start.offset : source.end.offset].split() == [
         "FINAL", "SINGLE", "POINT", "ENERGY", "-74.958498349527"
     ]
+
+
+@pytest.mark.parametrize(
+    "first_log, truncated",
+    [
+        ("sp.out", False),
+        ("sp-maxiter.out", False),
+        ("sp.out", True),
+    ],
+)
+def test_read_rejects_concatenated_runs(logs, tmp_path, first_log, truncated):
+    first = (logs / first_log).read_text(encoding="utf-8")
+    second = (logs / "opt-freq.out").read_text(encoding="utf-8")
+    if truncated:
+        first = first[: first.index("Timings for individual modules:")]
+    path = tmp_path / "combined.out"
+    path.write_text(first + second, encoding="utf-8")
+    banner_offset = second.index("* O   R   C   A *")
+    banner_line = first.count("\n") + second.count("\n", 0, banner_offset) + 1
+
+    with pytest.raises(
+        ValueError, match=rf"Multiple ORCA runs \(banner on line {banner_line}\)"
+    ):
+        read(path)
 
 
 def test_scf_error_closes_the_active_optimization(logs, feed_until):

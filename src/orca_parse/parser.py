@@ -10,6 +10,7 @@ from .calculations.grammar import (
     TERMINATION_MARKERS,
 )
 from .calculations.model import Calculation
+from .calculations.tokens import OrcaBanner
 from .core.source import Position, Source
 from .core.syntax import Cursor
 from .core.tokens import Token
@@ -45,6 +46,7 @@ class Parser:
         self._calculation = Calculation()
         self._builder = builder(self._calculation)
         self._last: Position | None = None
+        self._seen_banner = False
 
     def checkpoint(self) -> bytes:
         return _checkpoint.dump(self)
@@ -61,12 +63,25 @@ class Parser:
         return self._calculation
 
     def feed(self, line: str | Token) -> Calculation:
-        if self.calculation.end is not None:
+        calc = self.calculation
+        if calc.end is not None:
             raise ValueError("Cannot feed a finished parser")
         last = self._last
         token = _next_token(line, last)
+        if isinstance(token, OrcaBanner):
+            if (
+                self._seen_banner
+                or calc.version is not None
+                or calc.children
+                or calc.termination.normal is not None
+            ):
+                raise ValueError(
+                    f"Multiple ORCA runs (banner on line {token.start.line}). "
+                    "Read each run separately."
+                )
+            self._seen_banner = True
         if last is None:
-            self.calculation.start = token.start
+            calc.start = token.start
         previous_end = last or token.start
         if (
             type(token) in TERMINATION_MARKERS
@@ -77,7 +92,7 @@ class Parser:
         if events := self._cursor.advance(token):
             self._builder.apply(events, previous_end)
         self._last = token.end
-        return self.calculation
+        return calc
 
     def extend(self, lines: Iterable[str | Token]) -> Calculation:
         """Consume a batch without closing the open path when the iterator pauses."""

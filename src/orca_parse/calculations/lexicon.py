@@ -7,10 +7,17 @@ from .irc.lexicon import RULES as IRC_RULES
 from .neb.lexicon import RULES as NEB_RULES
 from .optimization.lexicon import RULES as OPTIMIZATION_RULES
 from .scan.lexicon import RULES as SCAN_RULES
-from .tokens import ErrorTermination, ModuleError, NormalTermination, OrcaVersion
+from .tokens import (
+    ErrorTermination,
+    ModuleError,
+    NormalTermination,
+    OrcaBanner,
+    OrcaVersion,
+)
 from .vibrations.lexicon import RULES as VIBRATIONS_RULES
 
 GENERAL_RULES = (
+    Rule(OrcaBanner, r"\*\s+O\s+R\s+C\s+A\s+\*"),
     Rule(OrcaVersion, r"Program Version\s+(?P<version>[\d.]+).*"),
     Rule(NormalTermination, r"\**\s*ORCA TERMINATED NORMALLY\s*\**"),
     Rule(

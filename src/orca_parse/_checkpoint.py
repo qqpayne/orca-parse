@@ -12,7 +12,7 @@ if TYPE_CHECKING:
     from .parser import Parser
 
 # Bump when changing the grammar, handlers or serialized state.
-_HEADER = b"orca-parse\x00\x01"
+_HEADER = b"orca-parse\x00\x02"
 
 
 def _static_objects() -> tuple[object, ...]:

@@ -1,5 +1,3 @@
-"""Results common to the ORCA 6.1.1 runs listed in docs/coverage.md."""
-
 from pathlib import Path
 
 import pytest
@@ -17,8 +15,6 @@ ERRORS = {
 }
 LIMITS = {
     "irc-down": "irc.convergence",
-    "irc-num": "irc.convergence",
-    "irc-offset": "irc.convergence",
     "neb-maxiter": "neb.convergence",
     "opt-maxiter": "optimization.convergence",
     "optts-maxiter": "optimization.convergence",
@@ -33,7 +29,7 @@ def run(request):
 
 def test_calculation_outcome(run):
     path, calc = run
-    assert calc.version == "6.1.1"
+    assert calc.version == "7.0.0"
     assert calc.termination.error_module == ERRORS.get(path.stem)
     assert calc.termination.normal == (path.stem not in ERRORS)
 

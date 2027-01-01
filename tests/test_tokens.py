@@ -2,7 +2,7 @@
 
 from orca_parse import lex
 from orca_parse.calculations.evaluation.tokens import Atom, SCFResult
-from orca_parse.calculations.irc.tokens import IRCHeader
+from orca_parse.calculations.irc.tokens import IRCHeaderV6, IRCHeaderV7
 from orca_parse.calculations.neb.tokens import NEBIteration
 from orca_parse.calculations.optimization.tokens import Criterion, Cycle
 from orca_parse.calculations.scan.tokens import RelaxedAxis
@@ -51,8 +51,20 @@ def test_structured_rows_decode_indices_coordinates_and_optional_columns():
 
 
 def test_irc_header_fields_are_ready_to_use():
-    (header,) = lex(
-        ["Iteration E(Eh) dE(kcal/mol) max(|G|) RMS(G) B(H  1,N  0) A(H 1,N 0,H 2)"]
+    header = "Iteration E(Eh) dE(kcal/mol) max(|G|) RMS(G)"
+    labels = "B(H  1,N  0) A(H 1,N 0,H 2)"
+    legacy, cartesian, mass_weighted = lex(
+        [
+            f"{header} {labels}",
+            f"{header} max(|S|) RMS(S) Displ. {labels}",
+            f"{header} max(|S|) RMS(S) MW-Displ.",
+        ]
     )
-    assert isinstance(header, IRCHeader)
-    assert header.coordinate_labels == ("B(H 1,N 0)", "A(H 1,N 0,H 2)")
+    assert type(legacy) is IRCHeaderV6
+    assert isinstance(cartesian, IRCHeaderV7)
+    assert isinstance(mass_weighted, IRCHeaderV7)
+    assert legacy.coordinate_labels == cartesian.coordinate_labels == (
+        "B(H 1,N 0)",
+        "A(H 1,N 0,H 2)",
+    )
+    assert mass_weighted.coordinate_labels == ()

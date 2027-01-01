@@ -14,7 +14,7 @@ def test_converged_optimization_keeps_final_evaluation_separate(logs):
         -74.964570188389,
         -74.965861765060,
         -74.965899912393,
-        -74.965901186401,
+        -74.965901186400,
     ]
     assert [cycle.geometry.coordinates[0] for cycle in opt.cycles] == [
         (0, 0, 0),
@@ -74,9 +74,9 @@ def test_criteria_keep_signed_values_and_printed_verdict_even_on_ts_success(logs
     assert len(opt.cycles[-1].criteria) == 5
     first, second, last = opt.criterion_series("energy_change")
     assert first is None
-    assert second.value == 0.0019066528
+    assert second.value == 0.0019066529
     assert (last.value, last.tolerance, last.converged) == (
-        -0.0000054331,
+        -0.0000054332,
         0.000005,
         False,
     )

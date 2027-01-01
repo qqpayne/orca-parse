@@ -46,7 +46,7 @@ Read each ORCA run separately. If `read()` detects the start of a second run in 
 
 
 ```text
-Calculation [version=6.1.1, normal=True]
+Calculation [version=7.0.0, normal=True]
   NEB [method=neb-ci, iterations=2, images=5, converged=True]
   TSOptimization [converged=True]
     Cycle 1 [energy (Eh)=-55.43766477403]

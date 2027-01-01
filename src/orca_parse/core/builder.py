@@ -36,6 +36,7 @@ class Scope:
     node: Node
     consume: TokenConsumer
     _counts: Counter[str] = field(default_factory=Counter)
+    on_exit: TokenConsumer | None = None
 
     def open[N: Node](self, cls: type[N], token: Token, **fields: Any) -> N:
         parent = self.node
@@ -71,8 +72,14 @@ class Builder:
             elif isinstance(event, Exit):
                 if event.rule in self._enter_hooks:
                     self._stack.pop()
-                    if current.node is not self._stack[-1].node:
+                    if current.node is not self._stack[-1].node: # closing node vs parent node
                         current.node.end = end
+                    if current.on_exit is not None:
+                        boundary_token = next(
+                            (item for item in events if isinstance(item, Token)), None
+                        )
+                        if boundary_token is not None:
+                            current.on_exit(boundary_token)
             else:
                 current.consume(event)
                 end = event.end

@@ -13,7 +13,7 @@ def test_hf_geometry_energy_and_dipole(logs, name):
         (0.95, 0, 0),
         (-0.3, 1, 0),
     )
-    assert evaluation.scf.energy == -74.95849834952674
+    assert evaluation.scf.energy == -74.95849834952672
     assert evaluation.energy == -74.958498349527
     assert evaluation.dipole.vector == (0.406299511, 0.513111944, 0)
     assert evaluation.dipole.magnitude_au == 0.654494583
@@ -39,8 +39,8 @@ def test_scf_algorithm_changes_preserve_one_run_and_three_distinct_energies(logs
         None,
         1.37e-3,
     )
-    assert scf.iterations[-1].energy == -74.9584983492432571
-    assert scf.energy == -74.95849834952674
+    assert scf.iterations[-1].energy == -74.9584983492432428
+    assert scf.energy == -74.95849834952672
     assert sp.energy == -74.958498349527
 
 
@@ -61,8 +61,8 @@ def test_failed_scf_keeps_rows_and_orca_conclusion_independently(logs):
     (sp,) = calc.children
     assert sp.energy is None
     assert [it.energy for it in sp.scf.iterations] == [
-        -74.8966506619457135,
-        -74.9155911854512055,
+        -74.8966506619474188,
+        -74.9155911854524419,
     ]
     assert sp.scf.reported_cycles == 1
     assert sp.scf.converged is False
@@ -73,11 +73,11 @@ def test_failed_scf_keeps_rows_and_orca_conclusion_independently(logs):
 def test_energy_terms_distinguish_included_and_external_corrections(logs):
     for name, expected in {
         "b3lyp-d3bj-cpcm": [
-            ("CPCM", -0.01044625680484, True),
+            ("CPCM", -0.01044625664043, True),
             ("D3BJ", -0.000574216, False),
         ],
         "pbe0-d4-smd": [
-            ("CPCM", -0.01699538377979, True),
+            ("CPCM", -0.01699538353817, True),
             ("SMD CDS", 0.00237269852185, True),
             ("D4", -0.000159972, False),
         ],

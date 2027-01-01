@@ -10,6 +10,9 @@ def _labels(text: str) -> tuple[str, ...]:
     return tuple(" ".join(label.split()) for label in re.findall(r"\w+\([^)]*\)", text))
 
 
+_HEADER = r"Iteration\s+E\(Eh\)\s+dE\(kcal/mol\)\s+max\(\|G\|\)\s+RMS\(G\)"
+
+
 RULES = (
     Rule(T.IRC, r"Intrinsic Reaction Coordinate Calculation"),
     Rule(
@@ -18,8 +21,13 @@ RULES = (
         direction=str.lower,
     ),
     Rule(
-        T.IRCHeader,
-        r"Iteration\s+E\(Eh\)\s+dE\(kcal/mol\)\s+max\(\|G\|\)\s+RMS\(G\)(?P<coordinate_labels>.*)",
+        T.IRCHeaderV7,
+        rf"{_HEADER}\s+max\(\|S\|\)\s+RMS\(S\)\s+(?:MW-)?Displ\.(?P<coordinate_labels>.*)",
+        coordinate_labels=_labels,
+    ),
+    Rule(
+        T.IRCHeaderV6,
+        rf"{_HEADER}(?P<coordinate_labels>.*)",
         coordinate_labels=_labels,
     ),
     Rule(T.IRCSuccess, r"\*+\s*THE IRC HAS CONVERGED\s*\*+"),

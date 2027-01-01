@@ -136,7 +136,7 @@ The [`Builder`](../src/orca_parse/core/builder.py) constructs the tree from even
 
 ### Node specialization
 
-During streaming, an ORCA header may identify only the general kind of calculation. The builder creates a node of that type immediately and specializes it in place when a later line identifies a subtype. This can happen while the node is open or after its section has closed. Two examples from real ORCA 6.1.1 is included in table for reference.
+During streaming, an ORCA header may identify only the general kind of calculation. The builder creates a node of that type immediately and specializes it in place when a later line identifies a subtype. This can happen while the node is open or after its section has closed. Two examples from real ORCA 7.0.0 is included in table for reference.
 
 | Initial type | Specialized type | Evidence in the output |
 |---|---|---|

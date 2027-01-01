@@ -16,7 +16,13 @@ class IRCBranch(Token):
 
 
 @dataclass(frozen=True, slots=True)
-class IRCHeader(Token):
+class IRCHeaderV6(Token):
+    coordinate_labels: tuple[str, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class IRCHeaderV7(Token):
+    """Iteration header with three displacement columns before the coordinates that is present only in ORCA after version 7."""
     coordinate_labels: tuple[str, ...]
 
 

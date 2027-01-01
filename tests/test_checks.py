@@ -74,10 +74,11 @@ def test_scan_completeness_and_selection_require_their_own_evidence(logs):
 
 
 def test_irc_directions_do_not_hide_individual_convergence(logs):
-    plan = parse_input(logs / "irc-num.inp")
-    report = check(read(logs / "irc-num.out"), plan)
-    assert report.by_code("irc.directions")[0].passed
-    assert [r.passed for r in report.by_code("irc.convergence")] == [True, False]
+    for name, expected in [("irc-num", [True, True]), ("irc-down", [False])]:
+        plan = parse_input(logs / f"{name}.inp")
+        report = check(read(logs / f"{name}.out"), plan)
+        assert report.by_code("irc.directions")[0].passed
+        assert [r.passed for r in report.by_code("irc.convergence")] == expected
 
 
 def test_custom_checks_are_local_and_do_not_rewrite_orca_verdict(logs):
@@ -89,7 +90,7 @@ def test_custom_checks_are_local_and_do_not_rewrite_orca_verdict(logs):
     assert check(calc).ok
 
     def local_policy(calculation):
-        yield CheckResult("local.version", calculation.version == "6.1.1", "Version")
+        yield CheckResult("local.version", calculation.version == "7.0.0", "Version")
 
     strict = check(calc, checks=[all_criteria, local_policy])
     assert strict.by_code("local.version")[0].passed

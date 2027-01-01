@@ -17,6 +17,6 @@ def _directions(settings: str) -> tuple[IRCDirection, ...]:
 def stages(
     keywords: set[str], settings: str
 ) -> tuple[tuple[PlannedStage, ...], tuple[IRCDirection, ...]]:
-    if "irc" not in keywords:
+    if not keywords & {"irc", "looseirc", "normalirc", "tightirc", "verytightirc"}:
         return (), ()
     return (PlannedStage(IRC),), _directions(settings)

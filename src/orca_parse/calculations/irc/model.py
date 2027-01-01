@@ -31,6 +31,9 @@ class IRCStep:
     geometry: Geometry | None = None
     xyz_energy: float | None = None
     xyz_source: Span | None = None
+    max_displacement: float | None = None
+    rms_displacement: float | None = None
+    displacement: float | None = None
 
 
 @dataclass(slots=True, kw_only=True)

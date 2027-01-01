@@ -57,8 +57,8 @@ NEBProfile =
 Hessian = Vibrations ;
 
 IRCBranch =
-    "irc_branch", "irc_header", "numbers", { "numbers" }, "blank", ( "irc_success" |
-    "irc_limit" ) ;
+    "irc_branch", ( "irc_header_v6", "numbers", { "numbers" }, "blank", ( "irc_success" |
+    "irc_limit" ) | "irc_header_v7", "numbers", { "numbers" }, "blank", [ "irc_limit" ] ) ;
 
 Geometry = "geometry", "atom", { "atom" }, "blank" ;
 

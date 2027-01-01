@@ -77,7 +77,7 @@ def test_failed_scan_does_not_fabricate_a_point_energy(logs):
 @pytest.mark.parametrize(
     "name, axes, last_energy",
     [
-        ("rigid-scan", {"ROH": (0.95, 1.0, 1.05)}, -74.959755784554),
+        ("rigid-scan", {"ROH": (0.95, 1.0, 1.05)}, -74.959755784555),
         (
             "rigid-scan-grid",
             {"ROH": (0.95, 1.05), "AHOH": (100, 105, 110)},

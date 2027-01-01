@@ -1,5 +1,7 @@
 # ORCA calculation coverage
 
+The parser supports output from ORCA 6.1.1 and 7.0. The calculation and keyword references in this guide point to the [ORCA 7.0 manual](https://www.faccts.de/docs/orca/7.0/manual/).
+
 [Target coverage](#target-coverage) describes the data we plan to extract from ORCA output. [Current coverage](#current-coverage) lists the results the parser already extracts from the ORCA test logs.
 
 ## Target coverage
@@ -103,39 +105,39 @@ All calculations in this section used HF.
 
 **IRC step geometries** are loaded separately. For each branch, pass its node and the path to the corresponding XYZ file to [`attach_irc_trajectory(branch, path)`](../README.md#scans-and-reaction-paths).
 
-[run-types]: https://www.faccts.de/docs/orca/6.1/manual/contents/essentialelements/basics.html#run-types
-[opt]: https://www.faccts.de/docs/orca/6.1/manual/contents/structurereactivity/optimizations.html
-[freq]: https://www.faccts.de/docs/orca/6.1/manual/contents/structurereactivity/frequencies.html
-[numfreq]: https://www.faccts.de/docs/orca/6.1/manual/contents/structurereactivity/frequencies.html#frequencies-keyword-list
-[thermo]: https://www.faccts.de/docs/orca/6.1/manual/contents/structurereactivity/thermochemistry.html
-[optts]: https://www.faccts.de/docs/orca/6.1/manual/contents/structurereactivity/optimizations_TS.html#introduction-to-transition-state-searches
-[relaxed-scan]: https://www.faccts.de/docs/orca/6.1/manual/contents/structurereactivity/optimizations_scans.html
-[rigid-scan]: https://www.faccts.de/docs/orca/6.1/manual/contents/essentialelements/coordinates.html#defining-geometry-parameters-and-scanning-potential-energy-surfaces
-[scants]: https://www.faccts.de/docs/orca/6.1/manual/contents/structurereactivity/optimizations_TS.html#scants-option
-[neb]: https://www.faccts.de/docs/orca/6.1/manual/contents/structurereactivity/neb.html
-[neb-ci]: https://www.faccts.de/docs/orca/6.1/manual/contents/structurereactivity/neb.html#climbing-image-neb-ci-neb
-[neb-ts]: https://www.faccts.de/docs/orca/6.1/manual/contents/structurereactivity/neb.html#neb-ts
-[irc]: https://www.faccts.de/docs/orca/6.1/manual/contents/structurereactivity/irc.html
-[bsse]: https://www.faccts.de/docs/orca/6.1/manual/contents/essentialelements/counterpoise.html#boys-bernardi-counterpoise-correction-bb-cp
-[compound]: https://www.faccts.de/docs/orca/6.1/manual/contents/workflowsautomatization/compound.html
-[goat]: https://www.faccts.de/docs/orca/6.1/manual/contents/structurereactivity/goat.html
-[md]: https://www.faccts.de/docs/orca/6.1/manual/contents/moleculardynamics/moldyn.html
-[nmr]: https://www.faccts.de/docs/orca/6.1/manual/contents/spectroscopyproperties/nmr.html
-[epr]: https://www.faccts.de/docs/orca/6.1/manual/contents/spectroscopyproperties/epr.html
-[eda]: https://www.faccts.de/docs/orca/6.1/manual/contents/spectroscopyproperties/nocv.html
-[tddft]: https://www.faccts.de/docs/orca/6.1/manual/contents/spectroscopyproperties/tddft.html#non-hybrid-and-hybrid-dft
-[excited-opt]: https://www.faccts.de/docs/orca/6.1/manual/contents/spectroscopyproperties/tddft.html#excited-state-geometry-optimization
-[orbitals]: https://www.faccts.de/docs/orca/6.1/manual/contents/essentialelements/output.html#print-options
-[population]: https://www.faccts.de/docs/orca/6.1/manual/contents/spectroscopyproperties/population.html
-[hf]: https://www.faccts.de/docs/orca/6.1/manual/contents/modelchemistries/hftype.html
-[xtb]: https://www.faccts.de/docs/orca/6.1/manual/contents/modelchemistries/semiempirical.html#extended-tight-binding-gfn0-xtb-gfn-xtb-gfn2-xtb
-[native-xtb]: https://www.faccts.de/docs/orca/6.1/manual/contents/modelchemistries/semiempirical.html#scf-with-native-xtb
-[3c]: https://www.faccts.de/docs/orca/6.1/manual/contents/modelchemistries/3cmethods.html
-[mp2]: https://www.faccts.de/docs/orca/6.1/manual/contents/modelchemistries/MP2.html
-[ccsd]: https://www.faccts.de/docs/orca/6.1/manual/contents/modelchemistries/mdci.html
-[dlpno]: https://www.faccts.de/docs/orca/6.1/manual/contents/modelchemistries/mdci.html#local-correlation-dlpno
-[casscf]: https://www.faccts.de/docs/orca/6.1/manual/contents/modelchemistries/CASSCF.html
-[nevpt2]: https://www.faccts.de/docs/orca/6.1/manual/contents/modelchemistries/NEVPT2.html
-[cpcm]: https://www.faccts.de/docs/orca/6.1/manual/contents/essentialelements/solvationmodels.html#the-conductor-like-polarizable-continuum-model-c-pcm
-[smd]: https://www.faccts.de/docs/orca/6.1/manual/contents/essentialelements/solvationmodels.html#the-smd-solvation-model
-[dispersion]: https://www.faccts.de/docs/orca/6.1/manual/contents/modelchemistries/dispersioncorrections.html#grimme-s-dft-d3-and-dft-d4
+[run-types]: https://www.faccts.de/docs/orca/7.0/manual/contents/essentials/basics.html
+[opt]: https://www.faccts.de/docs/orca/7.0/manual/contents/structurereactivity/optimizations.html
+[freq]: https://www.faccts.de/docs/orca/7.0/manual/contents/structurereactivity/frequencies.html
+[numfreq]: https://www.faccts.de/docs/orca/7.0/manual/contents/structurereactivity/frequencies.html#keywords
+[thermo]: https://www.faccts.de/docs/orca/7.0/manual/contents/structurereactivity/thermochemistry.html
+[optts]: https://www.faccts.de/docs/orca/7.0/manual/contents/structurereactivity/optimizations_TS.html#introduction-to-transition-state-searches
+[relaxed-scan]: https://www.faccts.de/docs/orca/7.0/manual/contents/structurereactivity/optimizations_scans.html
+[rigid-scan]: https://www.faccts.de/docs/orca/7.0/manual/contents/essentials/coordinates.html#defining-geometry-parameters-and-scanning-potential-energy-surfaces
+[scants]: https://www.faccts.de/docs/orca/7.0/manual/contents/structurereactivity/optimizations_TS.html#scants-option
+[neb]: https://www.faccts.de/docs/orca/7.0/manual/contents/structurereactivity/neb.html
+[neb-ci]: https://www.faccts.de/docs/orca/7.0/manual/contents/structurereactivity/neb.html#climbing-image-neb-ci-neb
+[neb-ts]: https://www.faccts.de/docs/orca/7.0/manual/contents/structurereactivity/neb.html#neb-ts
+[irc]: https://www.faccts.de/docs/orca/7.0/manual/contents/structurereactivity/irc.html
+[bsse]: https://www.faccts.de/docs/orca/7.0/manual/contents/essentials/counterpoise.html#boys-bernardi-counterpoise-correction-bb-cp
+[compound]: https://www.faccts.de/docs/orca/7.0/manual/contents/workflowsautomation/compound.html
+[goat]: https://www.faccts.de/docs/orca/7.0/manual/contents/structurereactivity/goat.html
+[md]: https://www.faccts.de/docs/orca/7.0/manual/contents/moleculardynamics/moldyn.html
+[nmr]: https://www.faccts.de/docs/orca/7.0/manual/contents/spectroscopyproperties/nmr.html
+[epr]: https://www.faccts.de/docs/orca/7.0/manual/contents/spectroscopyproperties/epr.html
+[eda]: https://www.faccts.de/docs/orca/7.0/manual/contents/spectroscopyproperties/nocv.html
+[tddft]: https://www.faccts.de/docs/orca/7.0/manual/contents/spectroscopyproperties/tddft.html#non-hybrid-and-hybrid-dft
+[excited-opt]: https://www.faccts.de/docs/orca/7.0/manual/contents/spectroscopyproperties/tddft.html#excited-state-geometry-optimization
+[orbitals]: https://www.faccts.de/docs/orca/7.0/manual/contents/essentials/output.html#print-options
+[population]: https://www.faccts.de/docs/orca/7.0/manual/contents/spectroscopyproperties/population.html
+[hf]: https://www.faccts.de/docs/orca/7.0/manual/contents/modelchemistries/hftype.html
+[xtb]: https://www.faccts.de/docs/orca/7.0/manual/contents/modelchemistries/semiempirical.html#extended-tight-binding-gfn0-xtb-gfn1-xtb-gfn2-xtb
+[native-xtb]: https://www.faccts.de/docs/orca/7.0/manual/contents/modelchemistries/semiempirical.html#native-gfn-xtb-and-gfn2-xtb
+[3c]: https://www.faccts.de/docs/orca/7.0/manual/contents/modelchemistries/3cmethods.html
+[mp2]: https://www.faccts.de/docs/orca/7.0/manual/contents/modelchemistries/MP2.html
+[ccsd]: https://www.faccts.de/docs/orca/7.0/manual/contents/modelchemistries/mdci.html
+[dlpno]: https://www.faccts.de/docs/orca/7.0/manual/contents/modelchemistries/mdci.html#local-correlation-dlpno
+[casscf]: https://www.faccts.de/docs/orca/7.0/manual/contents/modelchemistries/CASSCF.html
+[nevpt2]: https://www.faccts.de/docs/orca/7.0/manual/contents/modelchemistries/NEVPT2.html
+[cpcm]: https://www.faccts.de/docs/orca/7.0/manual/contents/essentials/solvationmodels.html#the-conductor-like-polarizable-continuum-model-c-pcm
+[smd]: https://www.faccts.de/docs/orca/7.0/manual/contents/essentials/solvationmodels.html#the-smd-solvation-model
+[dispersion]: https://www.faccts.de/docs/orca/7.0/manual/contents/modelchemistries/dispersioncorrections.html#grimme-s-dft-d3-and-dft-d4

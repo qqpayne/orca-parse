@@ -10,6 +10,7 @@ orca-parse is a Python library for reading ORCA output as a calculation runs. Yo
 
 | Question | Where to look |
 |---|---|
+| Which ORCA versions are supported? | 6.1.1 and 7.0.0 |
 | What does the library do? How do I install, use, and develop it? | This file |
 | What do the terms mean? | [CONTEXT.md](CONTEXT.md) |
 | How does the library work? | [docs/design.md](docs/design.md) |

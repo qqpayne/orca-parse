@@ -42,6 +42,7 @@ def test_input_ignores_comments_and_defaults_to_single_point():
         ("rigid-scan", [nodes.RigidScan], 3),
         ("rigid-scan-3d", [nodes.RigidScan], 8),
         ("relaxed-scan-simultaneous", [nodes.RelaxedScan], 2),
+        ("gic-scan", [nodes.RelaxedScan], 10),
         ("relaxed-scan-grid", [nodes.RelaxedScan], 4),
         ("scants", [nodes.RelaxedScan, nodes.TSRefinement, nodes.TSOptimization], 5),
     ],

@@ -4,7 +4,11 @@ from math import dist
 import pytest
 
 from orca_parse import Parser, check, read
-from orca_parse.core.geometry import InternalCoordinate, Parameter
+from orca_parse.core.geometry import (
+    GeneralizedInternalCoordinate,
+    InternalCoordinate,
+    Parameter,
+)
 from orca_parse.nodes import (
     Optimization,
     RelaxedScan,
@@ -41,6 +45,39 @@ def test_relaxed_points_are_optimizations_and_profile_final_energies(logs):
     assert profile.numbers == (1, 2, 3)
     assert profile.coordinates == ((0.95,), (1.0,), (1.05,))
     assert profile.energies == (-74.963967843687, -74.965774051713, -74.962098865437)
+
+
+def test_gic_scan_uses_definition_index_and_printed_values(logs):
+    (scan,) = read(logs / "gic-scan.out").children
+    assert isinstance(scan, RelaxedScan)
+    (axis,) = scan.axes
+    assert axis.coordinate == GeneralizedInternalCoordinate(0)
+    assert (axis.start, axis.end, axis.steps) == (1.7, -1.7, 10)
+    assert scan.done and scan.expected_points == 10
+    profile = scan.profile()
+    assert profile.numbers == tuple(range(1, 11))
+    assert profile.coordinates == (
+        (1.7,), (1.32222222,), (0.94444444,), (0.56666667,), (0.18888889,),
+        (-0.18888889,), (-0.56666667,), (-0.94444444,), (-1.32222222,), (-1.7,),
+    )
+    for point, energy in zip(scan.points, profile.energies, strict=True):
+        (target,) = point.fixed_coordinates
+        assert target.coordinate == axis.coordinate
+        assert energy is not None and energy == point.final_evaluation.energy
+    assert str(scan.points[0].values[0]) == "gic(0) at 1.7"
+
+
+def test_mixed_gic_and_bond_axes_keep_grid_order(logs):
+    output = (logs / "relaxed-scan-grid.out").read_text()
+    lines = output.replace("Bond (  2,   0)", "GRedundant (  2)").splitlines()
+    (scan,) = read(lines).children
+    assert [axis.coordinate for axis in scan.axes] == [
+        InternalCoordinate("bond", (1, 0)),
+        GeneralizedInternalCoordinate(2),
+    ]
+    assert scan.profile().coordinates == (
+        (0.97, 1.02), (0.97, 0.98), (1.03, 1.02), (1.03, 0.98),
+    )
 
 
 @pytest.mark.parametrize(

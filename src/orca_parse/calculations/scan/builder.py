@@ -3,7 +3,7 @@
 from functools import partial
 
 from ...core.builder import EnterHook, Scope, TokenConsumer, specialize
-from ...core.geometry import CoordinateValue, InternalCoordinate, Parameter
+from ...core.geometry import CoordinateValue, Parameter
 from ...core.syntax import Expr
 from ...core.tokens import Token
 from ..optimization.model import Optimization, TSOptimization
@@ -35,7 +35,7 @@ def _consume(scan: Scan, token: Token) -> None:
             coordinate = (
                 Parameter(token.name)
                 if isinstance(token, T.RigidAxis)
-                else InternalCoordinate.from_orca(token.coordinate, token.atoms)
+                else token.coordinate
             )
             scan.axes.append(
                 ScanAxis(
@@ -84,11 +84,7 @@ def _relaxed_point(scope: Scope, first: Token) -> TokenConsumer:
 def _consume_constraint(opt: Optimization, token: Token) -> None:
     if isinstance(token, (T.RelaxedValue, T.RefinementCoordinate)):
         opt.fixed_coordinates.append(
-            CoordinateValue(
-                InternalCoordinate.from_orca(token.coordinate, token.atoms),
-                token.value,
-                token.span,
-            )
+            CoordinateValue(token.coordinate, token.value, token.span)
         )
 
 

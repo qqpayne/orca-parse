@@ -30,6 +30,18 @@ class InternalCoordinate:
 
 
 @dataclass(frozen=True, slots=True)
+class GeneralizedInternalCoordinate:
+    """Zero-based reference to a coordinate defined in %geom Add_GIC."""
+
+    index: int
+    kind = "gic"
+    unit = None
+
+    def __str__(self) -> str:
+        return f"gic({self.index})"
+
+
+@dataclass(frozen=True, slots=True)
 class Parameter:
     name: str
 
@@ -37,7 +49,7 @@ class Parameter:
         return self.name
 
 
-type Coordinate = InternalCoordinate | Parameter
+type Coordinate = InternalCoordinate | GeneralizedInternalCoordinate | Parameter
 
 
 @dataclass(frozen=True, slots=True)

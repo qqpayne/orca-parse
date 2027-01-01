@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass
 
+from ...core.geometry import GeneralizedInternalCoordinate, InternalCoordinate
 from ...core.tokens import Token
 
 
@@ -46,8 +47,7 @@ class Relaxed(Token):
 
 @dataclass(frozen=True, slots=True)
 class RelaxedAxis(Token):
-    coordinate: str
-    atoms: tuple[int, ...]
+    coordinate: InternalCoordinate | GeneralizedInternalCoordinate
     start_value: float
     end_value: float
     steps: int
@@ -65,8 +65,7 @@ class RelaxedPoint(Token):
 
 @dataclass(frozen=True, slots=True)
 class RelaxedValue(Token):
-    coordinate: str
-    atoms: tuple[int, ...]
+    coordinate: InternalCoordinate | GeneralizedInternalCoordinate
     value: float
 
 
@@ -82,8 +81,7 @@ class Refinement(Token):
 
 @dataclass(frozen=True, slots=True)
 class RefinementCoordinate(Token):
-    coordinate: str
-    atoms: tuple[int, ...]
+    coordinate: InternalCoordinate | GeneralizedInternalCoordinate
     value: float
 
 

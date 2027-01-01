@@ -1,16 +1,28 @@
 """Line patterns for rigid and relaxed scans."""
 
+from ...core.geometry import GeneralizedInternalCoordinate, InternalCoordinate
 from ...core.lexicon import Rule
 from ...core.source import NUMBER, number
 from . import tokens as T
 
 
-def _indices(text: str) -> tuple[int, ...]:
-    return tuple(map(int, text.split(",")))
+def _indices(count: int) -> str:
+    indices = r"\s*,\s*".join([r"\d+"] * count)
+    return rf"\s*\(\s*{indices}\s*\)"
+
+
+def _coordinate(text: str) -> InternalCoordinate | GeneralizedInternalCoordinate:
+    name, indices = text.removesuffix(")").split("(")
+    name = name.strip()
+    values = tuple(map(int, indices.split(",")))
+    if name == "GRedundant":
+        return GeneralizedInternalCoordinate(values[0])
+    return InternalCoordinate.from_orca(name, values)
 
 
 _COORDINATE = (
-    r"(?P<coordinate>Bond|Angle|Dihedral)\s*\(\s*(?P<atoms>\d+(?:\s*,\s*\d+)+)\s*\)"
+    rf"(?P<coordinate>Bond{_indices(2)}|Angle{_indices(3)}|"
+    rf"Dihedral{_indices(4)}|GRedundant{_indices(1)})"
 )
 _RANGE = rf"range\s*=\s*(?P<start_value>{NUMBER})\s*\.\.\s*(?P<end_value>{NUMBER})\s+steps\s*=\s*(?P<steps>\d+)"
 
@@ -39,7 +51,7 @@ RULES = (
     Rule(
         T.RelaxedAxis,
         rf"{_COORDINATE}\s*:\s*{_RANGE}",
-        atoms=_indices,
+        coordinate=_coordinate,
         start_value=number,
         end_value=number,
         steps=int,
@@ -57,7 +69,7 @@ RULES = (
     Rule(
         T.RelaxedValue,
         rf"\*+\s*{_COORDINATE}\s*:\s*(?P<value>{NUMBER})\s*\*+",
-        atoms=_indices,
+        coordinate=_coordinate,
         value=number,
     ),
     Rule(T.ScanDone, r"\*+\s*(?:RELAXED SURFACE SCAN|TRAJECTORY) DONE\s*\*+"),
@@ -65,7 +77,7 @@ RULES = (
     Rule(
         T.RefinementCoordinate,
         rf"\*+\s*Using\s+{_COORDINATE}\s*:\s*(?P<value>{NUMBER})\s*\*+",
-        atoms=_indices,
+        coordinate=_coordinate,
         value=number,
     ),
     Rule(

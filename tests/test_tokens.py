@@ -5,7 +5,13 @@ from orca_parse.calculations.evaluation.tokens import Atom, SCFResult
 from orca_parse.calculations.irc.tokens import IRCHeaderV6, IRCHeaderV7
 from orca_parse.calculations.neb.tokens import NEBIteration
 from orca_parse.calculations.optimization.tokens import Criterion, Cycle
-from orca_parse.calculations.scan.tokens import RelaxedAxis
+from orca_parse.calculations.scan.tokens import (
+    RefinementCoordinate,
+    RelaxedAxis,
+    RelaxedValue,
+)
+from orca_parse.core.geometry import GeneralizedInternalCoordinate, InternalCoordinate
+from orca_parse.core.tokens import Text
 
 
 def test_conclusions_and_criteria_are_typed_at_lex_time():
@@ -42,7 +48,7 @@ def test_structured_rows_decode_indices_coordinates_and_optional_columns():
     assert atom.end.offset == len(atom.text) + 2
     assert (atom.symbol, atom.x, atom.y, atom.z) == ("H", 0.012, 0.0, -3.0)
     assert isinstance(axis, RelaxedAxis)
-    assert (axis.coordinate, axis.atoms) == ("Bond", (1, 0))
+    assert axis.coordinate == InternalCoordinate("bond", (1, 0))
     assert (axis.start_value, axis.end_value, axis.steps) == (0.95, 1.05, 3)
     assert isinstance(hei, NEBIteration)
     assert hei.max_ci_force is hei.rms_ci_force is None
@@ -68,3 +74,29 @@ def test_irc_header_fields_are_ready_to_use():
         "A(H 1,N 0,H 2)",
     )
     assert mass_weighted.coordinate_labels == ()
+
+
+def test_gic_coordinates_are_decoded_before_parsing():
+    axis, point, refinement = lex(
+        [
+            "GRedundant ( 2): range=1.7 .. -1.7 steps=10",
+            "* GRedundant ( 2) : -1.7 *",
+            "* Using GRedundant ( 2) : -1.6 *",
+        ]
+    )
+    assert isinstance(axis, RelaxedAxis)
+    assert isinstance(point, RelaxedValue)
+    assert isinstance(refinement, RefinementCoordinate)
+    assert axis.coordinate == GeneralizedInternalCoordinate(2)
+    assert point.coordinate == refinement.coordinate == axis.coordinate
+
+
+def test_wrong_coordinate_index_counts_fall_back_to_text():
+    for coordinate in (
+        "Bond(1)", "Bond(1,2,3)",
+        "Angle(1,2)", "Angle(1,2,3,4)",
+        "Dihedral(1,2,3)", "Dihedral(1,2,3,4,5)",
+        "GRedundant()", "GRedundant(1,2)",
+    ):
+        (token,) = lex([f"* {coordinate} : 1.0 *"])
+        assert isinstance(token, Text)

@@ -76,7 +76,7 @@ The input file describes what the user asked ORCA to do. The output shows which 
 
 **Scan** — A series of calculations at specified values of one or more coordinates. A simultaneous scan varies the coordinates in lockstep. A grid scan visits all combinations of values.
 
-**Scan axis** — A coordinate that varies over a specified range with a given number of values. A relaxed scan identifies the axis by the internal coordinate type and atom indices. A rigid scan uses a parameter name.
+**Scan axis** — A coordinate that varies over a specified range with a given number of values. A relaxed scan identifies the axis by the internal coordinate type and atom indices or by the index of a generalized internal coordinate (GIC) in `Add_GIC`. A rigid scan uses a parameter name.
 
 **Scan point** — A calculation at one combination of coordinate values. A relaxed scan point is a geometry optimization with the scanned coordinates held fixed. A rigid scan point is an evaluation at the specified geometry.
 
